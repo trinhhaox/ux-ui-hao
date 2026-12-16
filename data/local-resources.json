@@ -142,5 +142,41 @@
     "tags": ["shadcn", "radix", "tailwind", "accessibility", "dark-mode"],
     "promptVi": "Áp dụng skill ui-styling để xây dựng component theo chuẩn shadcn/ui (Radix UI + Tailwind CSS), hỗ trợ dark mode và accessibility đầy đủ.",
     "promptEn": "Use the ui-styling skill to build accessible components with shadcn/ui (Radix UI + Tailwind CSS), dark mode, and responsive layouts."
+  },
+  {
+    "id": "arc-ui-library",
+    "name": "Arc Library (@uiarc — 122 Components)",
+    "category": "UI Library",
+    "source": "GitHub",
+    "skill": "uiarc",
+    "summaryVi": "Thư viện React mã nguồn mở (MIT) gồm 122 component & 22 block kèm chuyển động mượt mà (calm motion), hỗ trợ bàn phím, reduced-motion và cài trực tiếp qua shadcn CLI (@uiarc).",
+    "summaryEn": "Open-source (MIT) React library with 122 components & 22 blocks with calm motion built in, keyboard support, reduced-motion paths, and shadcn CLI install (@uiarc).",
+    "tags": ["uiarc", "react-19", "shadcn-registry", "calm-motion", "css-modules"],
+    "promptVi": "Sử dụng thư viện Arc (@uiarc — https://uiarc.dev/r/{name}.json) để cài hoặc tham khảo component React + Motion (ví dụ: npx shadcn@latest add @uiarc/donut-chart @uiarc/billing-toggle @uiarc/sortable-data-table), hỗ trợ đầy đủ keyboard và prefers-reduced-motion.",
+    "promptEn": "Use Arc Library (@uiarc — https://uiarc.dev/r/{name}.json) to install or adapt React + Motion components (e.g. npx shadcn@latest add @uiarc/donut-chart @uiarc/billing-toggle @uiarc/sortable-data-table) with keyboard and reduced-motion support."
+  },
+  {
+    "id": "arc-foundation-tokens",
+    "name": "Arc Foundation Tokens (OKLCH)",
+    "category": "Design System",
+    "source": "GitHub",
+    "skill": "uiarc/foundation",
+    "summaryVi": "Bộ CSS Design Tokens từ uiarc dùng không gian màu oklch() với 12 bậc trung tính (--neutral-0..11), màu trạng thái/phân loại pastel (color-mix oklab) và hệ thống shadow 3 cấp.",
+    "summaryEn": "Design tokens from uiarc built in oklch(): 12 neutral steps (--neutral-0..11), pastel categorical tones tinted via color-mix(in oklab), control tokens, and 3-tier elevation shadows.",
+    "tags": ["oklch", "oklab", "design-tokens", "css-variables", "uiarc"],
+    "promptVi": "Áp dụng bộ Arc Foundation Tokens (oklch 12 bậc trung tính --neutral-0..11, --tone-teal/sky/violet/rose/amber/green và 3 mức shadow resting/raised/floating) vào file CSS gốc của dự án.",
+    "promptEn": "Apply Arc Foundation Tokens (12 oklch neutral steps --neutral-0..11, pastel --tone-* categorical colors via color-mix in oklab, and resting/raised/floating shadows) to the root stylesheet."
+  },
+  {
+    "id": "arc-motion-tokens",
+    "name": "Arc Calm Motion Presets",
+    "category": "Motion",
+    "source": "GitHub",
+    "skill": "uiarc/motion-tokens",
+    "summaryVi": "Bộ thông số chuyển động điềm tĩnh từ uiarc: spring snappy/smooth/morph không nảy (bounce: 0), duration (0.12s–0.48s), cubic-bezier enter/exit, stagger (0.016s–0.08s) và blur nhẹ.",
+    "summaryEn": "Calm motion presets from uiarc: zero-bounce springs (snappy, smooth, morph), durations (0.12s–0.48s), enter/exit easing curves, stagger steps, and subtle blur radii.",
+    "tags": ["motion-tokens", "spring", "zero-bounce", "stagger", "uiarc"],
+    "promptVi": "Sử dụng bộ Arc Motion Tokens (spring snappy visualDuration 0.26s bounce 0, smooth 0.4s bounce 0, morph 0.42s bounce 0; enter [0.16,1,0.3,1], exit [0.7,0,0.84,0]; stagger item 0.035s) cho chuyển động mượt, không rung giật.",
+    "promptEn": "Use Arc Motion Tokens (snappy/smooth/morph springs with bounce: 0, enter [0.16,1,0.3,1], exit [0.7,0,0.84,0], stagger item 0.035s) for calm, jitter-free motion."
   }
 ]

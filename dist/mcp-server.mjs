@@ -804,6 +804,42 @@ var local_resources_default = [
     tags: ["shadcn", "radix", "tailwind", "accessibility", "dark-mode"],
     promptVi: "\xC1p d\u1EE5ng skill ui-styling \u0111\u1EC3 x\xE2y d\u1EF1ng component theo chu\u1EA9n shadcn/ui (Radix UI + Tailwind CSS), h\u1ED7 tr\u1EE3 dark mode v\xE0 accessibility \u0111\u1EA7y \u0111\u1EE7.",
     promptEn: "Use the ui-styling skill to build accessible components with shadcn/ui (Radix UI + Tailwind CSS), dark mode, and responsive layouts."
+  },
+  {
+    id: "arc-ui-library",
+    name: "Arc Library (@uiarc \u2014 122 Components)",
+    category: "UI Library",
+    source: "GitHub",
+    skill: "uiarc",
+    summaryVi: "Th\u01B0 vi\u1EC7n React m\xE3 ngu\u1ED3n m\u1EDF (MIT) g\u1ED3m 122 component & 22 block k\xE8m chuy\u1EC3n \u0111\u1ED9ng m\u01B0\u1EE3t m\xE0 (calm motion), h\u1ED7 tr\u1EE3 b\xE0n ph\xEDm, reduced-motion v\xE0 c\xE0i tr\u1EF1c ti\u1EBFp qua shadcn CLI (@uiarc).",
+    summaryEn: "Open-source (MIT) React library with 122 components & 22 blocks with calm motion built in, keyboard support, reduced-motion paths, and shadcn CLI install (@uiarc).",
+    tags: ["uiarc", "react-19", "shadcn-registry", "calm-motion", "css-modules"],
+    promptVi: "S\u1EED d\u1EE5ng th\u01B0 vi\u1EC7n Arc (@uiarc \u2014 https://uiarc.dev/r/{name}.json) \u0111\u1EC3 c\xE0i ho\u1EB7c tham kh\u1EA3o component React + Motion (v\xED d\u1EE5: npx shadcn@latest add @uiarc/donut-chart @uiarc/billing-toggle @uiarc/sortable-data-table), h\u1ED7 tr\u1EE3 \u0111\u1EA7y \u0111\u1EE7 keyboard v\xE0 prefers-reduced-motion.",
+    promptEn: "Use Arc Library (@uiarc \u2014 https://uiarc.dev/r/{name}.json) to install or adapt React + Motion components (e.g. npx shadcn@latest add @uiarc/donut-chart @uiarc/billing-toggle @uiarc/sortable-data-table) with keyboard and reduced-motion support."
+  },
+  {
+    id: "arc-foundation-tokens",
+    name: "Arc Foundation Tokens (OKLCH)",
+    category: "Design System",
+    source: "GitHub",
+    skill: "uiarc/foundation",
+    summaryVi: "B\u1ED9 CSS Design Tokens t\u1EEB uiarc d\xF9ng kh\xF4ng gian m\xE0u oklch() v\u1EDBi 12 b\u1EADc trung t\xEDnh (--neutral-0..11), m\xE0u tr\u1EA1ng th\xE1i/ph\xE2n lo\u1EA1i pastel (color-mix oklab) v\xE0 h\u1EC7 th\u1ED1ng shadow 3 c\u1EA5p.",
+    summaryEn: "Design tokens from uiarc built in oklch(): 12 neutral steps (--neutral-0..11), pastel categorical tones tinted via color-mix(in oklab), control tokens, and 3-tier elevation shadows.",
+    tags: ["oklch", "oklab", "design-tokens", "css-variables", "uiarc"],
+    promptVi: "\xC1p d\u1EE5ng b\u1ED9 Arc Foundation Tokens (oklch 12 b\u1EADc trung t\xEDnh --neutral-0..11, --tone-teal/sky/violet/rose/amber/green v\xE0 3 m\u1EE9c shadow resting/raised/floating) v\xE0o file CSS g\u1ED1c c\u1EE7a d\u1EF1 \xE1n.",
+    promptEn: "Apply Arc Foundation Tokens (12 oklch neutral steps --neutral-0..11, pastel --tone-* categorical colors via color-mix in oklab, and resting/raised/floating shadows) to the root stylesheet."
+  },
+  {
+    id: "arc-motion-tokens",
+    name: "Arc Calm Motion Presets",
+    category: "Motion",
+    source: "GitHub",
+    skill: "uiarc/motion-tokens",
+    summaryVi: "B\u1ED9 th\xF4ng s\u1ED1 chuy\u1EC3n \u0111\u1ED9ng \u0111i\u1EC1m t\u0129nh t\u1EEB uiarc: spring snappy/smooth/morph kh\xF4ng n\u1EA3y (bounce: 0), duration (0.12s\u20130.48s), cubic-bezier enter/exit, stagger (0.016s\u20130.08s) v\xE0 blur nh\u1EB9.",
+    summaryEn: "Calm motion presets from uiarc: zero-bounce springs (snappy, smooth, morph), durations (0.12s\u20130.48s), enter/exit easing curves, stagger steps, and subtle blur radii.",
+    tags: ["motion-tokens", "spring", "zero-bounce", "stagger", "uiarc"],
+    promptVi: "S\u1EED d\u1EE5ng b\u1ED9 Arc Motion Tokens (spring snappy visualDuration 0.26s bounce 0, smooth 0.4s bounce 0, morph 0.42s bounce 0; enter [0.16,1,0.3,1], exit [0.7,0,0.84,0]; stagger item 0.035s) cho chuy\u1EC3n \u0111\u1ED9ng m\u01B0\u1EE3t, kh\xF4ng rung gi\u1EADt.",
+    promptEn: "Use Arc Motion Tokens (snappy/smooth/morph springs with bounce: 0, enter [0.16,1,0.3,1], exit [0.7,0,0.84,0], stagger item 0.035s) for calm, jitter-free motion."
   }
 ];
 
