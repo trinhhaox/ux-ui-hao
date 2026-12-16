@@ -4,6 +4,7 @@
 
 import { setIcon } from "../harness-ui";
 import { t } from "./i18n";
+import { pickEntryTagline, pickEntryTitle, pickStyleTagline, pickStyleTitle } from "./learn-locale";
 import { dailyPick, LearnData, LearnEntry, LearnStyle, searchLearn } from "./learnui-data";
 import { LearnEntryModal } from "./learn-entry-modal";
 import { LearnStyleModal } from "./learn-style-modal";
@@ -173,9 +174,15 @@ export class LearnPane {
     const body = card.createDiv("qpg-feature-body");
     body.createDiv("qpg-kicker").setText(t("learn.daily.label"));
     const title = body.createDiv("qpg-feature-title");
-    if (item.nameZh) title.createSpan("qpg-feature-zh").setText(item.nameZh);
-    title.createSpan("qpg-feature-en").setText(item.name);
-    body.createDiv("qpg-feature-tag").setText((item.taglineZh ?? item.tagline) || "");
+    const picked = isStyle
+      ? pickStyleTitle(item.slug, item.name, item.nameZh)
+      : pickEntryTitle(item.slug, item.name, item.nameZh);
+    title.createSpan("qpg-feature-zh").setText(picked.main);
+    if (picked.sub) title.createSpan("qpg-feature-en").setText(picked.sub);
+    const tag = isStyle
+      ? pickStyleTagline(item.slug, item.tagline, item.taglineZh)
+      : pickEntryTagline(item.slug, item.tagline, item.taglineZh);
+    body.createDiv("qpg-feature-tag").setText(tag);
     const cta = body.createDiv("qpg-feature-cta");
     cta.createSpan().setText(isStyle ? t("learn.openStyle") : t("learn.open"));
     setIcon(cta.createSpan("qpg-feature-arrow"), "arrow-right");
@@ -230,17 +237,18 @@ export class LearnPane {
 
     const grid = this.contentEl.createDiv("qpg-lgrid");
     if (entries.length === 0) return this.empty();
-    entries.forEach((e, i) =>
+    entries.forEach((e, i) => {
+      const picked = pickEntryTitle(e.slug, e.name, e.nameZh);
       this.card(grid, i, {
         kind: "entry",
         slug: e.slug,
-        nameZh: e.nameZh,
-        name: e.name,
-        tagline: (e.taglineZh ?? e.tagline) || "",
+        nameZh: picked.sub ? picked.main : null,
+        name: picked.sub ?? picked.main,
+        tagline: pickEntryTagline(e.slug, e.tagline, e.taglineZh),
         tag: e.platform === "macos" ? "macOS" : undefined,
         open: () => new LearnEntryModal(this.plugin, e).open(),
-      }),
-    );
+      });
+    });
   }
 
   private renderStyles(data: LearnData): void {
@@ -254,12 +262,13 @@ export class LearnPane {
     const grid = this.contentEl.createDiv("qpg-lgrid");
     if (sorted.length === 0) return this.empty();
     sorted.forEach((s, i) => {
-      const tag = (s.taglineZh ?? s.tagline) || "";
+      const tag = pickStyleTagline(s.slug, s.tagline, s.taglineZh);
+      const picked = pickStyleTitle(s.slug, s.name, s.nameZh);
       this.card(grid, i, {
         kind: "style",
         slug: s.slug,
-        nameZh: s.nameZh,
-        name: s.name,
+        nameZh: picked.sub ? picked.main : null,
+        name: picked.sub ?? picked.main,
         tagline: tag.length > 70 ? tag.slice(0, 70) + "…" : tag,
         open: () => new LearnStyleModal(this.plugin, s).open(),
       });

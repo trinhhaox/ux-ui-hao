@@ -87,6 +87,12 @@ html, body, #app {
   opacity: 0.88;
 }
 
+.qpg-dsh-surface .qpg-dsh-language {
+  max-width: none;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
 @media (max-width: 720px) {
   .qpg-dsh-host .qpg-side {
     flex: 0 0 auto;

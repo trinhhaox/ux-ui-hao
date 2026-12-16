@@ -48,11 +48,36 @@ const ZH: Record<string, string> = {
   "design-systems": "设计系统",
 };
 
-/** Chinese name for a category slug (zh locale only). */
+const VI: Record<string, string> = {
+  dashboard: "Bảng điều khiển", home: "Trang chủ", checkout: "Thanh toán", settings: "Cài đặt",
+  "sign-in": "Đăng nhập", pricing: "Bảng giá", "landing-pages": "Trang đích (Landing)",
+  "user-profile": "Hồ sơ người dùng", "shop-and-storefront": "Cửa hàng", calendar: "Lịch",
+  "404": "Trang lỗi 404", "blog-index": "Danh sách Blog", "case-studies": "Nghiên cứu tình huống",
+  changelog: "Nhật ký thay đổi", contact: "Liên hệ", about: "Giới thiệu", "sign-up": "Đăng ký",
+  "portfolio-website": "Website Portfolio", "dark-mode": "Chế độ tối", "empty-state": "Trạng thái trống",
+  loading: "Đang tải", notifications: "Thông báo", search: "Tìm kiếm", feedback: "Phản hồi",
+  hero: "Hero Section", testimonials: "Đánh giá khách hàng", navbar: "Thanh điều hướng",
+  footer: "Chân trang", charts: "Biểu đồ", features: "Tính năng", table: "Bảng dữ liệu",
+  faq: "Hỏi đáp (FAQ)", forms: "Biểu mẫu", card: "Thẻ (Card)", stats: "Thống kê",
+  dialog: "Hộp thoại", carousel: "Băng chuyền", "bento-grid": "Lưới Bento",
+  "command-palette": "Bảng lệnh nhanh", header: "Đầu trang", "toggle-switch": "Công tắc",
+  button: "Nút bấm", checkbox: "Hộp kiểm", "skeleton-loader": "Khung xương tải",
+  slider: "Thanh trượt", accordion: "Danh mục xếp gọn", tabs: "Thẻ tab",
+  "toast-notification": "Thông báo nổi", "design-systems": "Hệ thống thiết kế",
+};
+
+/** Localized category label for zh or vi locale. */
 export function catZh(slug: string, name: string): string | null {
-  if (lang() !== "zh") return null;
-  const zh = ZH[slug];
-  return zh && zh !== name ? zh : null;
+  const cur = lang();
+  if (cur === "zh") {
+    const zh = ZH[slug];
+    return zh && zh !== name ? zh : null;
+  }
+  if (cur === "vi") {
+    const vi = VI[slug];
+    return vi && vi !== name ? vi : null;
+  }
+  return null;
 }
 
 /** Apply the instant tooltip (zh main line, English sub line) to an element. */

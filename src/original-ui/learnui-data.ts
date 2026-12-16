@@ -8,6 +8,11 @@ export interface LearnApiNote {
   note?: string;
 }
 
+import learnVi from "../../data/learnui-vi.json";
+
+const viEntries = (learnVi as { entries: Record<string, { name: string; tagline: string }> }).entries;
+const viStyles = (learnVi as { styles: Record<string, { name: string; tagline: string }> }).styles;
+
 export interface LearnPart {
   id: string;
   name: string;
@@ -118,6 +123,7 @@ export function searchLearn(data: LearnData, rawQuery: string): { entries: Learn
   const scoreEntry = (e: LearnEntry, q: string): number => {
     let s = 0;
     if (has(e.name, q)) s += 100;
+    if (has(viEntries[e.slug]?.name, q)) s += 95;
     if (has(e.nameZh, q)) s += 95;
     for (const a of e.aka) if (has(a, q)) s += 60;
     for (const a of e.akaZh) if (has(a, q)) s += 55;
@@ -132,6 +138,7 @@ export function searchLearn(data: LearnData, rawQuery: string): { entries: Learn
   const scoreStyle = (st: LearnStyle, q: string): number => {
     let s = 0;
     if (has(st.name, q)) s += 100;
+    if (has(viStyles[st.slug]?.name, q)) s += 95;
     if (has(st.nameZh, q)) s += 95;
     for (const a of st.aliases) if (has(a, q)) s += 55;
     for (const a of st.aliasesZh) if (has(a, q)) s += 50;

@@ -8,6 +8,7 @@ import { flatten, pageUrl, previewUrl, thumbUrl } from '../original-ui/catalog.t
 import { searchLearn } from '../original-ui/learnui-data.ts';
 import catalog from '../../data/catalog.json' with { type: 'json' };
 import learn from '../../data/learnui.json' with { type: 'json' };
+import learnVi from '../../data/learnui-vi.json' with { type: 'json' };
 
 const APP_URI = 'ui://ux-ui-hao/app.html';
 const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -80,29 +81,31 @@ export function searchUiLearn({ query = '', scope = 'all', limit = 8 } = {}) {
       out.dictionary = hits.entries.slice(0, cap).map((e) => ({
         slug: e.slug,
         name: e.name,
-        nameZh: e.nameZh,
+        nameVi: learnVi.entries[e.slug]?.name || e.name,
         platform: e.platform,
-        tagline: e.taglineZh || e.tagline,
+        tagline: e.tagline,
+        taglineVi: learnVi.entries[e.slug]?.tagline || e.tagline,
         parts: e.parts.slice(0, 6).map((p) => ({
-          name: p.nameZh ? `${p.nameZh} (${p.name})` : p.name,
+          name: p.name,
           api: p.api,
         })),
         api: e.api.slice(0, 5),
-        prompt: e.promptZh || e.prompt,
+        prompt: e.prompt,
       }));
     }
     if (scope === 'all' || scope === 'styles') {
       out.styles = hits.styles.slice(0, cap).map((s) => ({
         slug: s.slug,
         name: s.name,
-        nameZh: s.nameZh,
-        tagline: s.taglineZh || s.tagline,
+        nameVi: learnVi.styles[s.slug]?.name || s.name,
+        tagline: s.tagline,
+        taglineVi: learnVi.styles[s.slug]?.tagline || s.tagline,
         signals: s.signals.slice(0, 6).map((g) => ({
-          name: g.nameZh ? `${g.nameZh} (${g.name})` : g.name,
+          name: g.name,
           role: g.role,
           facet: g.facet,
         })),
-        brief: s.briefZh || s.brief,
+        brief: s.brief,
       }));
     }
   }

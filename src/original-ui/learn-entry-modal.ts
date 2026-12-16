@@ -2,7 +2,8 @@
 // 交互式 demo、关联词条、点评与笔记。
 
 import { Modal } from "../harness-ui";
-import { t } from "./i18n";
+import { lang, t } from "./i18n";
+import { joinLocalePair, pickEntryTagline, pickEntryTitle, pickLocaleText } from "./learn-locale";
 import { LearnEntry } from "./learnui-data";
 import { exportEntryNote, entryInsertMd, insertIntoEditor, renderReviewEditor, reviewKey } from "./learn-review";
 import { chip, promptBlock, renderDemoFrame, sectionTitle } from "./learn-shared";
@@ -28,14 +29,20 @@ export class LearnEntryModal extends Modal {
     // Header
     const head = contentEl.createDiv("qpg-learn-head");
     const title = head.createDiv("qpg-learn-title");
-    if (e.nameZh) title.createSpan("qpg-learn-title-zh").setText(e.nameZh);
-    title.createSpan("qpg-learn-title-en").setText(e.name);
+    const picked = pickEntryTitle(e.slug, e.name, e.nameZh);
+    if (picked.sub) {
+      title.createSpan("qpg-learn-title-zh").setText(picked.main);
+      title.createSpan("qpg-learn-title-en").setText(picked.sub);
+    } else {
+      title.createSpan("qpg-learn-title-en").setText(picked.main);
+    }
     chip(title, e.platform, "qpg-chip-platform");
-    head.createDiv("qpg-learn-tagline").setText(e.taglineZh ?? e.tagline);
-    if (e.taglineZh && e.tagline) head.createDiv("qpg-learn-tagline-en").setText(e.tagline);
+    const taglineText = pickEntryTagline(e.slug, e.tagline, e.taglineZh);
+    head.createDiv("qpg-learn-tagline").setText(taglineText);
+    if (taglineText !== e.tagline && e.tagline) head.createDiv("qpg-learn-tagline-en").setText(e.tagline);
 
     // Aliases
-    const aka = [...e.akaZh, ...e.aka];
+    const aka = lang() === "zh" ? [...e.akaZh, ...e.aka] : e.aka;
     if (aka.length) {
       const akaRow = contentEl.createDiv("qpg-learn-aka");
       akaRow.createSpan("qpg-learn-aka-label").setText(t("learn.entry.aka"));
@@ -48,9 +55,9 @@ export class LearnEntryModal extends Modal {
     demoWrap.createDiv("qpg-learn-demo-hint").setText(t("learn.demoHint"));
 
     // Description
-    if (e.descriptionZh || e.description) {
+    if (lang() === "zh" ? (e.descriptionZh || e.description) : e.description) {
       const desc = contentEl.createDiv("qpg-learn-desc");
-      if (e.descriptionZh) desc.createDiv("qpg-learn-desc-zh").setText(e.descriptionZh);
+      if (lang() === "zh" && e.descriptionZh) desc.createDiv("qpg-learn-desc-zh").setText(e.descriptionZh);
       if (e.description) desc.createDiv("qpg-learn-desc-en").setText(e.description);
     }
 
@@ -61,9 +68,9 @@ export class LearnEntryModal extends Modal {
       for (const p of e.parts) {
         const row = parts.createDiv("qpg-part");
         const rowHead = row.createDiv("qpg-part-head");
-        rowHead.createSpan("qpg-part-name").setText([p.nameZh, p.name].filter(Boolean).join(" / "));
+        rowHead.createSpan("qpg-part-name").setText(joinLocalePair(p.nameZh, p.name));
         if (p.api) rowHead.createSpan("qpg-part-api").setText(p.api);
-        row.createDiv("qpg-part-desc").setText(p.descriptionZh ?? p.description);
+        row.createDiv("qpg-part-desc").setText(pickLocaleText(null, p.descriptionZh, p.description));
       }
     }
 
@@ -75,21 +82,23 @@ export class LearnEntryModal extends Modal {
         const row = api.createDiv("qpg-api-row");
         row.createSpan("qpg-api-fw").setText(a.framework);
         row.createSpan("qpg-api-symbol").setText(a.symbol);
-        const note = a.note ?? e.apiNotesZh[i];
+        const note = a.note ?? (lang() === "zh" ? e.apiNotesZh[i] : undefined);
         if (note) row.createSpan("qpg-api-note").setText(note);
       });
     }
 
     // Prompts
-    if (e.promptZh || e.prompt) {
+    const mainPrompt = pickLocaleText(null, e.promptZh, e.prompt);
+    if (mainPrompt) {
       const prompts = contentEl.createDiv("qpg-learn-prompts");
       sectionTitle(prompts, t("learn.entry.prompt"));
-      promptBlock(prompts, e.promptZh ?? e.prompt, "qpg-prompt", 0, this.plugin);
+      promptBlock(prompts, mainPrompt, "qpg-prompt", 0, this.plugin);
     }
-    if (e.debugPromptZh || e.debugPrompt) {
+    const dbgPrompt = pickLocaleText(null, e.debugPromptZh, e.debugPrompt);
+    if (dbgPrompt) {
       const dbg = contentEl.createDiv("qpg-learn-prompts");
       sectionTitle(dbg, t("learn.entry.debugPrompt"));
-      promptBlock(dbg, e.debugPromptZh ?? e.debugPrompt, "qpg-prompt qpg-prompt-debug", 8, this.plugin);
+      promptBlock(dbg, dbgPrompt, "qpg-prompt qpg-prompt-debug", 8, this.plugin);
     }
 
     // Related entries
@@ -100,7 +109,8 @@ export class LearnEntryModal extends Modal {
       for (const slug of e.related) {
         const other = this.plugin.learnui?.entries.find((x) => x.slug === slug);
         if (!other) continue;
-        chip(row, [other.nameZh, other.name].filter(Boolean).join(" / "), "qpg-chip-link").addEventListener(
+        const relTitle = pickEntryTitle(other.slug, other.name, other.nameZh);
+        chip(row, relTitle.main, "qpg-chip-link").addEventListener(
           "click",
           () => {
             this.close();

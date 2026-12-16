@@ -2,7 +2,15 @@
 // plus one-click export to an Obsidian markdown note and insert-into-editor.
 
 import { Notice, normalizePath, setIcon, TFile } from "../harness-ui";
-import { t } from "./i18n";
+import { lang, t } from "./i18n";
+import {
+  joinLocalePair,
+  pickEntryTagline,
+  pickEntryTitle,
+  pickLocaleText,
+  pickStyleTagline,
+  pickStyleTitle,
+} from "./learn-locale";
 import type { LearnEntry, LearnStyle } from "./learnui-data";
 import type QiaomuProductGalleryPlugin from "./main";
 
@@ -196,31 +204,35 @@ export function entryNoteMd(plugin: QiaomuProductGalleryPlugin, entry: LearnEntr
     `learn-ui: ${entry.slug}`,
   ];
   const body: string[] = [];
-  body.push(`# ${entry.nameZh ?? ""} ${entry.name}`.trim());
-  body.push(bilingual(entry.taglineZh, entry.tagline) ?? "");
+  const eTitle = pickEntryTitle(entry.slug, entry.name, entry.nameZh);
+  const eTag = pickEntryTagline(entry.slug, entry.tagline, entry.taglineZh);
+  body.push(`# ${eTitle.main}${eTitle.sub ? ` (${eTitle.sub})` : ""}`);
+  body.push(eTag);
   body.push(`\n> ${t("learn.entry.platform")}: ${entry.platform}`);
-  if (entry.descriptionZh || entry.description) {
+  const descText = pickLocaleText(null, entry.descriptionZh, entry.description);
+  if (descText) {
     body.push(`## ${t("learn.entry.about")}`);
-    body.push(bilingual(entry.descriptionZh, entry.description) ?? "");
+    body.push(descText);
   }
   if (entry.parts.length) {
     body.push(`## ${t("learn.entry.parts")}`);
     for (const p of entry.parts) {
       body.push(
-        `- **${[p.nameZh, p.name].filter(Boolean).join(" / ")}**${p.api ? ` — \`${p.api}\`` : ""}: ${p.descriptionZh ?? p.description}`,
+        `- **${joinLocalePair(p.nameZh, p.name)}**${p.api ? ` — \`${p.api}\`` : ""}: ${pickLocaleText(null, p.descriptionZh, p.description)}`,
       );
     }
   }
   if (entry.api.length) {
     body.push(`## ${t("learn.entry.api")}`);
     entry.api.forEach((a, i) => {
-      const note = a.note ?? entry.apiNotesZh[i] ?? "";
+      const note = a.note ?? (lang() === "zh" ? entry.apiNotesZh[i] : "") ?? "";
       body.push(`- ${a.framework} · \`${a.symbol}\`${note ? ` — ${note}` : ""}`);
     });
   }
-  if (entry.promptZh || entry.prompt) {
+  const promptText = pickLocaleText(null, entry.promptZh, entry.prompt);
+  if (promptText) {
     body.push(`## ${t("learn.entry.prompt")}`);
-    body.push("```", entry.promptZh ?? entry.prompt, "```");
+    body.push("```", promptText, "```");
   }
   if (review.note?.trim() || review.rating || review.tags?.length) {
     body.push(`## ${t("review.sectionTitle")}`);
@@ -243,30 +255,35 @@ export function styleNoteMd(plugin: QiaomuProductGalleryPlugin, style: LearnStyl
     `learn-ui-style: ${style.slug}`,
   ];
   const body: string[] = [];
-  body.push(`# ${style.nameZh ?? ""} ${style.name}`.trim());
-  body.push(bilingual(style.taglineZh, style.tagline) ?? "");
-  if (style.scopeZh || style.scope) {
+  const sTitle = pickStyleTitle(style.slug, style.name, style.nameZh);
+  const sTag = pickStyleTagline(style.slug, style.tagline, style.taglineZh);
+  body.push(`# ${sTitle.main}${sTitle.sub ? ` (${sTitle.sub})` : ""}`);
+  body.push(sTag);
+  const scopeText = pickLocaleText(null, style.scopeZh, style.scope);
+  if (scopeText) {
     body.push(`## ${t("learn.style.scope")}`);
-    body.push(bilingual(style.scopeZh, style.scope) ?? "");
+    body.push(scopeText);
   }
   if (style.signals.length) {
     body.push(`## ${t("learn.style.signals")}`);
     for (const sig of style.signals) {
-      body.push(`- **${[sig.nameZh, sig.name].filter(Boolean).join(" / ")}**${sig.role === "defining" ? `（${t("learn.style.defining")}）` : ""}: ${sig.descriptionZh ?? sig.description}`);
+      body.push(`- **${joinLocalePair(sig.nameZh, sig.name)}**${sig.role === "defining" ? ` (${t("learn.style.defining")})` : ""}: ${pickLocaleText(null, sig.descriptionZh, sig.description)}`);
     }
   }
-  if (style.originZh || style.origin) {
+  const originText = pickLocaleText(null, style.originZh, style.origin);
+  if (originText) {
     body.push(`## ${t("learn.style.origin")}`);
-    body.push(bilingual(style.originZh, style.origin) ?? "");
+    body.push(originText);
   }
-  if (style.accessibilityZh || style.accessibility) {
+  const a11yText = pickLocaleText(null, style.accessibilityZh, style.accessibility);
+  if (a11yText) {
     body.push(`## ${t("learn.style.a11y")}`);
-    body.push(bilingual(style.accessibilityZh, style.accessibility) ?? "");
+    body.push(a11yText);
   }
   if (style.confusedWith) {
     body.push(`## ${t("learn.style.confused")}`);
     body.push(`**${style.confusedWith.name}**`);
-    body.push(bilingual(style.confusedWith.becauseZh, style.confusedWith.because) ?? "");
+    body.push(pickLocaleText(null, style.confusedWith.becauseZh, style.confusedWith.because));
   }
   if (style.code.length) {
     body.push(`## ${t("learn.style.code")}`);
@@ -274,9 +291,10 @@ export function styleNoteMd(plugin: QiaomuProductGalleryPlugin, style: LearnStyl
       body.push(`### ${c.title}`, "```" + c.language, c.code, "```");
     }
   }
-  if (style.briefZh || style.brief) {
+  const briefText = pickLocaleText(null, style.briefZh, style.brief);
+  if (briefText) {
     body.push(`## ${t("learn.style.brief")}`);
-    body.push("```", style.briefZh ?? style.brief, "```");
+    body.push("```", briefText, "```");
   }
   if (review.note?.trim() || review.rating || review.tags?.length) {
     body.push(`## ${t("review.sectionTitle")}`);
@@ -289,31 +307,37 @@ export function styleNoteMd(plugin: QiaomuProductGalleryPlugin, style: LearnStyl
 }
 
 export async function exportEntryNote(plugin: QiaomuProductGalleryPlugin, entry: LearnEntry): Promise<void> {
-  const name = sanitizeName(`${entry.nameZh ?? entry.name} ${entry.name}`);
+  const picked = pickEntryTitle(entry.slug, entry.name, entry.nameZh);
+  const name = sanitizeName([picked.main, picked.sub].filter(Boolean).join(" "));
   const path = await writeNote(plugin, t("review.fileEntry", { name }) + ".md", entryNoteMd(plugin, entry));
   new Notice(t("review.exported", { path }));
 }
 
 export async function exportStyleNote(plugin: QiaomuProductGalleryPlugin, style: LearnStyle): Promise<void> {
-  const name = sanitizeName(`${style.nameZh ?? style.name} ${style.name}`);
+  const picked = pickStyleTitle(style.slug, style.name, style.nameZh);
+  const name = sanitizeName([picked.main, picked.sub].filter(Boolean).join(" "));
   const path = await writeNote(plugin, t("review.fileStyle", { name }) + ".md", styleNoteMd(plugin, style));
   new Notice(t("review.exported", { path }));
 }
 
 export function entryInsertMd(entry: LearnEntry): string {
-  const title = [entry.nameZh, entry.name].filter(Boolean).join(" · ");
-  const lines = [`**${title}**`, "", (entry.taglineZh ?? entry.tagline) ?? ""];
-  if (entry.promptZh || entry.prompt) {
-    lines.push("", "```", entry.promptZh ?? entry.prompt, "```");
+  const picked = pickEntryTitle(entry.slug, entry.name, entry.nameZh);
+  const title = [picked.main, picked.sub].filter(Boolean).join(" · ");
+  const lines = [`**${title}**`, "", pickEntryTagline(entry.slug, entry.tagline, entry.taglineZh)];
+  const promptText = pickLocaleText(null, entry.promptZh, entry.prompt);
+  if (promptText) {
+    lines.push("", "```", promptText, "```");
   }
   return lines.join("\n");
 }
 
 export function styleInsertMd(style: LearnStyle): string {
-  const title = [style.nameZh, style.name].filter(Boolean).join(" · ");
-  const lines = [`**${title}**`, "", (style.taglineZh ?? style.tagline) ?? ""];
-  if (style.briefZh || style.brief) {
-    lines.push("", "```", style.briefZh ?? style.brief, "```");
+  const picked = pickStyleTitle(style.slug, style.name, style.nameZh);
+  const title = [picked.main, picked.sub].filter(Boolean).join(" · ");
+  const lines = [`**${title}**`, "", pickStyleTagline(style.slug, style.tagline, style.taglineZh)];
+  const briefText = pickLocaleText(null, style.briefZh, style.brief);
+  if (briefText) {
+    lines.push("", "```", briefText, "```");
   }
   return lines.join("\n");
 }

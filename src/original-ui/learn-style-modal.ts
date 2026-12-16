@@ -2,7 +2,8 @@
 // 生成 Prompt、交互 demo、点评与笔记。
 
 import { Modal } from "../harness-ui";
-import { t } from "./i18n";
+import { lang, t } from "./i18n";
+import { joinLocalePair, pickLocaleText, pickStyleTagline, pickStyleTitle } from "./learn-locale";
 import { LearnStyle } from "./learnui-data";
 import { exportStyleNote, insertIntoEditor, renderReviewEditor, reviewKey, styleInsertMd } from "./learn-review";
 import { chip, promptBlock, renderDemoFrame, sectionTitle } from "./learn-shared";
@@ -27,12 +28,18 @@ export class LearnStyleModal extends Modal {
 
     const head = contentEl.createDiv("qpg-learn-head");
     const title = head.createDiv("qpg-learn-title");
-    if (s.nameZh) title.createSpan("qpg-learn-title-zh").setText(s.nameZh);
-    title.createSpan("qpg-learn-title-en").setText(s.name);
-    head.createDiv("qpg-learn-tagline").setText(s.taglineZh ?? s.tagline);
-    if (s.taglineZh && s.tagline) head.createDiv("qpg-learn-tagline-en").setText(s.tagline);
+    const picked = pickStyleTitle(s.slug, s.name, s.nameZh);
+    if (picked.sub) {
+      title.createSpan("qpg-learn-title-zh").setText(picked.main);
+      title.createSpan("qpg-learn-title-en").setText(picked.sub);
+    } else {
+      title.createSpan("qpg-learn-title-en").setText(picked.main);
+    }
+    const taglineText = pickStyleTagline(s.slug, s.tagline, s.taglineZh);
+    head.createDiv("qpg-learn-tagline").setText(taglineText);
+    if (taglineText !== s.tagline && s.tagline) head.createDiv("qpg-learn-tagline-en").setText(s.tagline);
 
-    const aliases = [...s.aliasesZh, ...s.aliases];
+    const aliases = lang() === "zh" ? [...s.aliasesZh, ...s.aliases] : s.aliases;
     if (aliases.length) {
       const aliasRow = contentEl.createDiv("qpg-learn-aka");
       aliasRow.createSpan("qpg-learn-aka-label").setText(t("learn.style.aliases"));
@@ -43,10 +50,11 @@ export class LearnStyleModal extends Modal {
     void renderDemoFrame(demoWrap, this.plugin, "style", s.slug, 380);
     demoWrap.createDiv("qpg-learn-demo-hint").setText(t("learn.demoHint"));
 
-    if (s.scopeZh || s.scope) {
+    const scopeText = pickLocaleText(null, s.scopeZh, s.scope);
+    if (scopeText) {
       const scope = contentEl.createDiv("qpg-learn-scope");
-      scope.createDiv("qpg-learn-scope-text").setText(s.scopeZh ?? s.scope);
-      if (s.scopeZh && s.scope) scope.createDiv("qpg-learn-scope-en").setText(s.scope);
+      scope.createDiv("qpg-learn-scope-text").setText(scopeText);
+      if (scopeText !== s.scope && s.scope) scope.createDiv("qpg-learn-scope-en").setText(s.scope);
     }
 
     if (s.signals.length) {
@@ -55,10 +63,10 @@ export class LearnStyleModal extends Modal {
       for (const g of s.signals) {
         const row = sig.createDiv("qpg-signal");
         const rowHead = row.createDiv("qpg-signal-head");
-        rowHead.createSpan("qpg-signal-name").setText([g.nameZh, g.name].filter(Boolean).join(" / "));
+        rowHead.createSpan("qpg-signal-name").setText(joinLocalePair(g.nameZh, g.name));
         if (g.role === "defining") chip(rowHead, t("learn.style.defining"), "qpg-chip-defining");
         if (g.facet) chip(rowHead, g.facet, "qpg-chip-facet");
-        row.createDiv("qpg-signal-desc").setText(g.descriptionZh ?? g.description);
+        row.createDiv("qpg-signal-desc").setText(pickLocaleText(null, g.descriptionZh, g.description));
       }
     }
 
@@ -67,9 +75,9 @@ export class LearnStyleModal extends Modal {
       sectionTitle(cw, t("learn.style.confused"));
       const card = cw.createDiv("qpg-confused-card");
       const other = this.plugin.learnui?.styles.find((x) => x.slug === s.confusedWith!.slug);
-      const otherName = other ? [other.nameZh, other.name].filter(Boolean).join(" / ") : s.confusedWith.name;
+      const otherName = other ? pickStyleTitle(other.slug, other.name, other.nameZh).main : s.confusedWith.name;
       card.createDiv("qpg-confused-name").setText(`≠ ${otherName}`);
-      card.createDiv("qpg-confused-because").setText(s.confusedWith.becauseZh ?? s.confusedWith.because);
+      card.createDiv("qpg-confused-because").setText(pickLocaleText(null, s.confusedWith.becauseZh, s.confusedWith.because));
       if (other) {
         card.addEventListener("click", () => {
           this.close();
@@ -78,18 +86,20 @@ export class LearnStyleModal extends Modal {
       }
     }
 
-    if (s.originZh || s.origin) {
+    const originText = pickLocaleText(null, s.originZh, s.origin);
+    if (originText) {
       const origin = contentEl.createDiv("qpg-learn-origin");
       sectionTitle(origin, t("learn.style.origin"));
-      origin.createDiv("qpg-learn-origin-text").setText(s.originZh ?? s.origin);
-      if (s.originZh && s.origin) origin.createDiv("qpg-learn-origin-en").setText(s.origin);
+      origin.createDiv("qpg-learn-origin-text").setText(originText);
+      if (originText !== s.origin && s.origin) origin.createDiv("qpg-learn-origin-en").setText(s.origin);
     }
 
-    if (s.accessibilityZh || s.accessibility) {
+    const a11yText = pickLocaleText(null, s.accessibilityZh, s.accessibility);
+    if (a11yText) {
       const a11y = contentEl.createDiv("qpg-learn-a11y");
       sectionTitle(a11y, t("learn.style.a11y"));
-      a11y.createDiv("qpg-learn-a11y-text").setText(s.accessibilityZh ?? s.accessibility);
-      if (s.accessibilityZh && s.accessibility) a11y.createDiv("qpg-learn-a11y-en").setText(s.accessibility);
+      a11y.createDiv("qpg-learn-a11y-text").setText(a11yText);
+      if (a11yText !== s.accessibility && s.accessibility) a11y.createDiv("qpg-learn-a11y-en").setText(s.accessibility);
     }
 
     if (s.code.length) {
@@ -101,10 +111,11 @@ export class LearnStyleModal extends Modal {
       }
     }
 
-    if (s.briefZh || s.brief) {
+    const briefText = pickLocaleText(null, s.briefZh, s.brief);
+    if (briefText) {
       const brief = contentEl.createDiv("qpg-learn-prompts");
       sectionTitle(brief, t("learn.style.brief"));
-      promptBlock(brief, s.briefZh ?? s.brief, "qpg-prompt", 0, this.plugin);
+      promptBlock(brief, briefText, "qpg-prompt", 0, this.plugin);
     }
 
     if (s.seeAlso.length) {
@@ -114,7 +125,7 @@ export class LearnStyleModal extends Modal {
       for (const slug of s.seeAlso) {
         const other = this.plugin.learnui?.styles.find((x) => x.slug === slug);
         if (!other) continue;
-        chip(row, [other.nameZh, other.name].filter(Boolean).join(" / "), "qpg-chip-link").addEventListener(
+        chip(row, pickStyleTitle(other.slug, other.name, other.nameZh).main, "qpg-chip-link").addEventListener(
           "click",
           () => {
             this.close();

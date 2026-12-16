@@ -4,6 +4,7 @@
 
 import { setIcon } from "../harness-ui";
 import { t } from "./i18n";
+import { pickEntryTagline, pickEntryTitle, pickStyleTagline, pickStyleTitle } from "./learn-locale";
 import { LearnEntry, LearnStyle } from "./learnui-data";
 import { renderDemoFrame } from "./learn-shared";
 import { LearnEntryModal } from "./learn-entry-modal";
@@ -80,25 +81,27 @@ export class LearnQuiz {
     if (!data) return [];
     const out: QuizItem[] = [];
     for (const e of data.entries) {
+      const picked = pickEntryTitle(e.slug, e.name, e.nameZh);
       out.push({
         key: e.slug,
         kind: "entry",
         entry: e,
-        nameZh: e.nameZh,
-        name: e.name,
-        full: [e.nameZh, e.name].filter(Boolean).join(" · "),
-        hint: (e.taglineZh ?? e.tagline) || "",
+        nameZh: picked.sub ? picked.main : null,
+        name: picked.sub ?? picked.main,
+        full: [picked.main, picked.sub].filter(Boolean).join(" · "),
+        hint: pickEntryTagline(e.slug, e.tagline, e.taglineZh),
       });
     }
     for (const s of data.styles) {
+      const picked = pickStyleTitle(s.slug, s.name, s.nameZh);
       out.push({
         key: `style-${s.slug}`,
         kind: "style",
         style: s,
-        nameZh: s.nameZh,
-        name: s.name,
-        full: [s.nameZh, s.name].filter(Boolean).join(" · "),
-        hint: (s.taglineZh ?? s.tagline) || "",
+        nameZh: picked.sub ? picked.main : null,
+        name: picked.sub ?? picked.main,
+        full: [picked.main, picked.sub].filter(Boolean).join(" · "),
+        hint: pickStyleTagline(s.slug, s.tagline, s.taglineZh),
       });
     }
     return out;
