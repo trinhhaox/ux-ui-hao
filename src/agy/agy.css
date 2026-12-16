@@ -93,6 +93,80 @@ html, body, #app {
   padding: 2px 4px;
 }
 
+.qpg-res-card {
+  cursor: default;
+}
+
+.qpg-res-card .qpg-lcard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px;
+}
+
+.qpg-res-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qpg-res-badge {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.qpg-res-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.qpg-res-tag {
+  font-family: var(--font-monospace);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+}
+
+.qpg-res-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.qpg-res-actions button.qpg-prompt-send,
+.qpg-res-actions button.qpg-prompt-copy {
+  position: static;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.qpg-res-actions button.qpg-prompt-copy {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.qpg-res-actions button.qpg-prompt-send {
+  border: 0;
+  background: var(--text-normal);
+  color: var(--background-primary);
+}
+
 @media (max-width: 720px) {
   .qpg-dsh-host .qpg-side {
     flex: 0 0 auto;

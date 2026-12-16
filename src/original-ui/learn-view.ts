@@ -2,25 +2,44 @@
 // component), a rotating daily pick, and the quiz host. Mode switching and the
 // shared search box live in gallery-view.ts.
 
+import localResources from "../../data/local-resources.json";
 import { setIcon } from "../harness-ui";
-import { t } from "./i18n";
+import { lang, t } from "./i18n";
 import { pickEntryTagline, pickEntryTitle, pickStyleTagline, pickStyleTitle } from "./learn-locale";
 import { dailyPick, LearnData, LearnEntry, LearnStyle, searchLearn } from "./learnui-data";
 import { LearnEntryModal } from "./learn-entry-modal";
 import { LearnStyleModal } from "./learn-style-modal";
 import { LearnQuiz } from "./learn-quiz";
-import { mountSpecimen, specimenSlot } from "./learn-shared";
+import { copyText, mountSpecimen, specimenSlot } from "./learn-shared";
 import { segmented } from "./ui";
 import type QiaomuProductGalleryPlugin from "./main";
 
-export type LearnMode = "dictionary" | "styles" | "quiz";
+export type LearnMode = "dictionary" | "styles" | "resources" | "quiz";
+
+interface LocalResourceItem {
+  id: string;
+  name: string;
+  category: string;
+  source: string;
+  skill: string;
+  summaryVi: string;
+  summaryEn: string;
+  tags: string[];
+  promptVi: string;
+  promptEn: string;
+}
 
 export class LearnPane {
   private plugin: QiaomuProductGalleryPlugin;
   private root: HTMLElement;
   private mode: LearnMode = "dictionary";
-  private queries: Record<"dictionary" | "styles", string> = { dictionary: "", styles: "" };
+  private queries: Record<"dictionary" | "styles" | "resources", string> = {
+    dictionary: "",
+    styles: "",
+    resources: "",
+  };
   private platform = "all";
+  private resCategory = "all";
   private onCount: (n: number, mode: LearnMode) => void;
 
   private barEl!: HTMLElement;
@@ -92,7 +111,7 @@ export class LearnPane {
   }
 
   getQuery(mode: ViewModeLike): string {
-    return mode === "dictionary" || mode === "styles" ? this.queries[mode] : "";
+    return mode === "dictionary" || mode === "styles" || mode === "resources" ? this.queries[mode] : "";
   }
 
   refreshCount(): void {
@@ -110,6 +129,20 @@ export class LearnPane {
 
   private buildFilters(): void {
     this.filterEl.empty();
+    if (this.mode === "resources") {
+      const cats = ["all", ...Array.from(new Set((localResources as LocalResourceItem[]).map((r) => r.category)))];
+      segmented<string>(
+        this.filterEl,
+        cats.map((c) => ({ id: c, label: c === "all" ? t("learn.platform.all") : c })),
+        this.resCategory,
+        (id) => {
+          this.resCategory = id;
+          this.renderContent();
+        },
+        "qpg-seg-sm",
+      );
+      return;
+    }
     const data = this.plugin.learnui;
     if (this.mode !== "dictionary" || !data) return;
     const platforms = ["all", ...Array.from(new Set(data.entries.map((e) => e.platform)))];
@@ -148,6 +181,11 @@ export class LearnPane {
     this.specObserver?.disconnect();
     this.specObserver = null;
     this.contentEl.empty();
+    if (this.mode === "resources") {
+      this.titleEl.setText(t("tab.resources"));
+      this.renderResources();
+      return;
+    }
     this.titleEl.setText(this.mode === "styles" ? t("tab.styles") : t("tab.dictionary"));
     if (!data) {
       this.subEl.setText("");
@@ -158,6 +196,55 @@ export class LearnPane {
     }
     if (this.mode === "styles") this.renderStyles(data);
     else this.renderEntries(data);
+  }
+
+  private renderResources(): void {
+    const q = this.queries.resources.trim().toLowerCase();
+    const isVi = lang() === "vi";
+    const list = (localResources as LocalResourceItem[]).filter((r) => {
+      if (this.resCategory !== "all" && r.category !== this.resCategory) return false;
+      if (!q) return true;
+      return `${r.name} ${r.category} ${r.skill} ${r.summaryVi} ${r.summaryEn} ${r.tags.join(" ")}`.toLowerCase().includes(q);
+    });
+    this.subEl.setText(t("learn.count.resources", { n: list.length }));
+    this.onCount(list.length, "resources");
+
+    const grid = this.contentEl.createDiv("qpg-lgrid");
+    if (list.length === 0) return this.empty();
+    const sendable = (this.plugin as unknown as { canSendToAgent?: () => boolean }).canSendToAgent?.();
+
+    for (const r of list) {
+      const card = grid.createDiv("qpg-lcard qpg-res-card");
+      const body = card.createDiv("qpg-lcard-body");
+      const head = body.createDiv("qpg-res-head");
+      head.createSpan("qpg-lcard-zh").setText(r.name);
+      head.createSpan("qpg-res-badge").setText(`${r.source} · ${r.category}`);
+      body.createDiv("qpg-lcard-tagline").setText(isVi ? r.summaryVi : r.summaryEn);
+      const tags = body.createDiv("qpg-res-tags");
+      for (const tag of r.tags) {
+        tags.createSpan("qpg-res-tag").setText(`#${tag}`);
+      }
+      const actions = body.createDiv("qpg-res-actions");
+      const prompt = isVi ? r.promptVi : r.promptEn;
+      if (sendable) {
+        const sendBtn = actions.createEl("button", { cls: "qpg-prompt-send" });
+        sendBtn.setText(isVi ? "Gửi cho Agent" : "Send to Agent");
+        sendBtn.addEventListener("click", () => {
+          void (this.plugin as unknown as { sendToAgent: (p: string) => Promise<boolean> }).sendToAgent(prompt);
+        });
+      }
+      const copyBtn = actions.createEl("button", { cls: "qpg-prompt-copy" });
+      copyBtn.setText(t("modal.copyPrompt"));
+      copyBtn.addEventListener("click", async () => {
+        if (await copyText(prompt)) {
+          const orig = t("modal.copyPrompt");
+          copyBtn.setText(t("modal.copied"));
+          setTimeout(() => {
+            if (copyBtn.isConnected) copyBtn.setText(orig);
+          }, 1800);
+        }
+      });
+    }
   }
 
   private feature(data: LearnData): void {

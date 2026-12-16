@@ -9,6 +9,7 @@ import { searchLearn } from '../original-ui/learnui-data.ts';
 import catalog from '../../data/catalog.json' with { type: 'json' };
 import learn from '../../data/learnui.json' with { type: 'json' };
 import learnVi from '../../data/learnui-vi.json' with { type: 'json' };
+import localResources from '../../data/local-resources.json' with { type: 'json' };
 
 const APP_URI = 'ui://ux-ui-hao/app.html';
 const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -73,7 +74,7 @@ function readAppHtml() {
 export function searchUiLearn({ query = '', scope = 'all', limit = 8 } = {}) {
   const q = String(query || '').trim().toLowerCase();
   const cap = Math.max(1, Math.min(25, Number(limit) || 8));
-  const out = { query: String(query || ''), scope, dictionary: [], styles: [], designs: [] };
+  const out = { query: String(query || ''), scope, dictionary: [], styles: [], designs: [], localResources: [] };
 
   if (scope === 'all' || scope === 'dictionary' || scope === 'styles') {
     const hits = searchLearn(learn, q);
@@ -128,6 +129,17 @@ export function searchUiLearn({ query = '', scope = 'all', limit = 8 } = {}) {
     }));
   }
 
+  if (scope === 'all' || scope === 'resources') {
+    const terms = q.split(/\s+/).filter(Boolean);
+    out.localResources = localResources
+      .filter((r) => {
+        if (!terms.length) return true;
+        const hay = `${r.name} ${r.category} ${r.skill} ${r.summaryVi} ${r.summaryEn} ${r.tags.join(' ')}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+      .slice(0, cap);
+  }
+
   return out;
 }
 
@@ -153,7 +165,7 @@ export const TOOL_DEFINITIONS = [
       properties: {
         tab: {
           type: 'string',
-          enum: ['gallery', 'dictionary', 'styles', 'quiz'],
+          enum: ['gallery', 'dictionary', 'styles', 'resources', 'quiz'],
           description: 'Optional initial tab to open.',
         },
         query: {
@@ -185,7 +197,7 @@ export const TOOL_DEFINITIONS = [
         query: { type: 'string', description: 'Search keyword (English or Chinese).' },
         scope: {
           type: 'string',
-          enum: ['all', 'gallery', 'dictionary', 'styles'],
+          enum: ['all', 'gallery', 'dictionary', 'styles', 'resources'],
           description: 'Which dataset to search (default: all).',
         },
         limit: {
@@ -242,7 +254,7 @@ export function createMcpRuntime(options = {}) {
 
   async function callTool(name, args = {}) {
     if (name === 'open_ux_ui_hao') {
-      const tab = ['gallery', 'dictionary', 'styles', 'quiz'].includes(args.tab)
+      const tab = ['gallery', 'dictionary', 'styles', 'resources', 'quiz'].includes(args.tab)
         ? args.tab
         : 'gallery';
       const query = typeof args.query === 'string' ? args.query.trim() : '';
@@ -261,7 +273,7 @@ export function createMcpRuntime(options = {}) {
 
     if (name === 'ux_ui_hao_search') {
       const res = searchUiLearn(args);
-      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, and ${res.designs.length} gallery designs for "${res.query}".`;
+      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, ${res.designs.length} gallery designs, and ${res.localResources.length} local resources for "${res.query}".`;
       return {
         content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(res, null, 2)}` }],
         structuredContent: res,

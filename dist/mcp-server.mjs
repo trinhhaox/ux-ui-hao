@@ -659,6 +659,154 @@ var learnui_vi_default2 = {
   }
 };
 
+// data/local-resources.json
+var local_resources_default = [
+  {
+    id: "personalcrm-design-system",
+    name: "PersonalCRM Design System",
+    category: "Design System",
+    source: "Workspace",
+    skill: "personalcrm-design-system",
+    summaryVi: "H\u1EC7 thi\u1EBFt k\u1EBF t\u1ED1i gi\u1EA3n \u0111\u01A1n s\u1EAFc + m\xE0u tr\u1EA1ng th\xE1i ti\u1EBFt ch\u1EBF, Light/Dark mode, song ng\u1EEF VI/EN, khung SectionFrame Sunken-on-Surface, Inter + JetBrains Mono v\xE0 t\xECm ki\u1EBFm nhanh \u2318K.",
+    summaryEn: "Minimalist monochrome design system with semantic accents, Light/Dark mode, VI/EN bilingual rules, Sunken-on-Surface SectionFrame, Inter + JetBrains Mono, and \u2318K search.",
+    tags: ["monochrome", "tailwind-v4", "react", "vi-en", "sunken-on-surface"],
+    promptVi: "\xC1p d\u1EE5ng skill personalcrm-design-system \u0111\u1EC3 thi\u1EBFt k\u1EBF/t\xE1i c\u1EA5u tr\xFAc giao di\u1EC7n: n\u1EC1n tr\u1EAFng/x\xE1m d\u1ECBu ho\u1EB7c t\u1ED1i Slate-Obsidian, khung SectionFrame Sunken-on-Surface vi\u1EC1n m\u1EA3nh 1px, typography Inter + JetBrains Mono (.tabular-nums), ng\xF4n ng\u1EEF t\u1EF1 nhi\xEAn d\u1EC5 hi\u1EC3u.",
+    promptEn: "Apply the personalcrm-design-system skill: minimalist monochrome surfaces with restrained semantic accents, Sunken-on-Surface 1px borders, Inter + JetBrains Mono (.tabular-nums), and natural user-friendly copy."
+  },
+  {
+    id: "trig-design-system",
+    name: "TRIG Ecosystem Design System",
+    category: "Design System",
+    source: "Workspace",
+    skill: "trig-design-system",
+    summaryVi: "Ti\xEAu chu\u1EA9n to\xE0n di\u1EC7n h\u1EC7 sinh th\xE1i TRIG (TrigCare, TrigCRM, TrigStudio...): Logo TrigBrand, Favicon ch\u1ED1ng d\xEDnh cache, XOX SSO, Wallet Pill, b\u1EA3ng d\u1EEF li\u1EC7u WCAG AA v\xE0 Sidebar c\xE2y SVG.",
+    summaryEn: "Complete TRIG ecosystem design standard: TrigBrand logo geometry, anti-cache favicons, XOX SSO login, Navbar Wallet Pill, WCAG AA data tables, and SVG tree-connector sidebars.",
+    tags: ["trig", "xox-sso", "wcag-aa", "svg-sidebar", "wallet-pill"],
+    promptVi: "\xC1p d\u1EE5ng skill trig-design-system chu\u1EA9n h\u1EC7 sinh th\xE1i TRIG: n\u1EC1n s\xE1ng tho\xE1ng --wash #F8FAFC / --surface #FFFFFF, vi\u1EC1n si\xEAu m\u1EA3nh #E8EAEF, chu\u1EA9n t\u01B0\u01A1ng ph\u1EA3n WCAG AA, XOX SSO v\xE0 sidebar ph\xE2n c\u1EA5p n\u1ED1i c\xE2y SVG.",
+    promptEn: "Apply the trig-design-system skill: TRIG brand geometry, #F8FAFC wash / #FFFFFF surface with #E8EAEF hairline borders, WCAG AA contrast, XOX SSO auth, and SVG tree-connector sidebar."
+  },
+  {
+    id: "feel",
+    name: "Feel \u2014 Physics Motion",
+    category: "Motion",
+    source: "Workspace",
+    skill: "feel",
+    summaryVi: "T\u1EA1o chuy\u1EC3n \u0111\u1ED9ng UI t\u1EEB m\xF4 h\xECnh v\u1EADt l\xFD (mass, stiffness, damping, tr\u01B0\u1EDDng l\u1EF1c nam ch\xE2m/ma s\xE1t/t\u01B0\u1EDDng) thay v\xEC duration v\xE0 easing curve c\u1ED1 \u0111\u1ECBnh; xu\u1EA5t sang Framer Motion, SwiftUI, CSS linear().",
+    summaryEn: "Build UI motion from physical models (mass, stiffness, damping, magnets, friction, walls) instead of fixed durations or easing curves; exports to Framer Motion, SwiftUI, or CSS linear().",
+    tags: ["physics", "spring", "gesture", "drag", "detents"],
+    promptVi: "S\u1EED d\u1EE5ng skill feel \u0111\u1EC3 thi\u1EBFt k\u1EBF t\u01B0\u01A1ng t\xE1c b\u1EB1ng m\xF4 h\xECnh v\u1EADt l\xFD (mass, stiffness, damping, tr\u01B0\u1EDDng l\u1EF1c) thay cho duration/cubic-bezier c\u1EE9ng, gi\u1EEF nguy\xEAn v\u1EADn t\u1ED1c th\u1EF1c khi th\u1EA3 tay.",
+    promptEn: "Use the feel skill to build this interaction with a real physics model (mass, stiffness, damping, force fields) instead of fixed durations or easing curves, preserving pointer velocity on release."
+  },
+  {
+    id: "transitions-dev",
+    name: "Transitions.dev CSS Motion",
+    category: "Motion",
+    source: "Workspace",
+    skill: "transitions-dev",
+    summaryVi: "B\u1ED9 CSS transitions chu\u1EA9n production cho modal, dropdown, badge, sliding tabs, shimmer text, skeleton, toast x\u1EBFp ch\u1ED3ng, s\u1ED1 nh\u1EA3y odometer v\xE0 tr\u1EA1ng th\xE1i AI thinking.",
+    summaryEn: "Production-ready CSS transitions for modals, dropdowns, sliding tabs, shimmer text, skeletons, stacked toasts, spinning counters, and AI thinking/reasoning states.",
+    tags: ["css-transitions", "micro-interactions", "ai-thinking", "toast", "tabs"],
+    promptVi: "\xC1p d\u1EE5ng skill transitions-dev \u0111\u1EC3 th\xEAm hi\u1EC7u \u1EE9ng chuy\u1EC3n \u0111\u1ED9ng CSS chu\u1EA9n production (open/close m\u01B0\u1EE3t, t\xF4n tr\u1ECDng prefers-reduced-motion) cho component n\xE0y.",
+    promptEn: "Apply the transitions-dev skill to add production-ready CSS transitions (smooth enter/exit, prefers-reduced-motion aware) to this component."
+  },
+  {
+    id: "transitions-polish",
+    name: "Transitions Polish & Tokens",
+    category: "Motion",
+    source: "Workspace",
+    skill: "transitions-polish",
+    summaryVi: "Tinh ch\u1EC9nh v\xE0 chu\u1EA9n h\xF3a c\xE1c hi\u1EC7u \u1EE9ng hi\u1EC7n c\xF3 theo thang motion-token (duration, distance, scale, blur, easing) v\xE0 quy t\u1EAFc b\u1EA5t \u0111\u1ED1i x\u1EE9ng open/close, hover-in/out.",
+    summaryEn: "Polish existing motion against the transitions.dev motion-token scale (duration, distance, scale, blur, easing) with open/close asymmetry and stagger rules.",
+    tags: ["motion-tokens", "audit", "timing", "stagger", "polish"],
+    promptVi: "D\xF9ng skill transitions-polish \u0111\u1EC3 r\xE0 so\xE1t v\xE0 tinh ch\u1EC9nh l\u1EA1i to\xE0n b\u1ED9 duration, easing, stagger v\xE0 \u0111\u1ED9 tr\u1EC5 c\u1EE7a c\xE1c animation hi\u1EC7n t\u1EA1i cho \u0111\u1ED3ng b\u1ED9 theo motion tokens.",
+    promptEn: "Use the transitions-polish skill to audit and refine existing transitions against the motion-token scale (open/close asymmetry, hover timing, stagger offsets)."
+  },
+  {
+    id: "transitions-ui-generation",
+    name: "Generative UI Wireframe Reveal",
+    category: "Motion",
+    source: "Workspace",
+    skill: "transitions-ui-generation",
+    summaryVi: "Hi\u1EC7u \u1EE9ng giao di\u1EC7n nh\u01B0 \u0111ang \u0111\u01B0\u1EE3c AI t\u1EA1o tr\u1EF1c ti\u1EBFp: v\u1EBD khung wireframe n\xE9t \u0111\u1EE9t t\u1EEB c\u1EA5u tr\xFAc th\u1EADt r\u1ED3i qu\xE9t tia scan-line \u0111\u1EC3 hi\u1EC7n UI ho\xE0n ch\u1EC9nh.",
+    summaryEn: "Make any UI appear as if an AI agent is generating it: dotted wireframe drawn from live DOM geometry followed by a smooth scan-line reveal.",
+    tags: ["generative-ui", "wireframe", "scan-line", "ai-reveal"],
+    promptVi: "\xC1p d\u1EE5ng skill transitions-ui-generation \u0111\u1EC3 t\u1EA1o hi\u1EC7u \u1EE9ng AI \u0111ang sinh giao di\u1EC7n (dotted wireframe -> scan-line reveal) kh\xF4ng ph\u1EE5 thu\u1ED9c th\u01B0 vi\u1EC7n ngo\xE0i.",
+    promptEn: "Apply the transitions-ui-generation skill to add a dependency-free dotted-wireframe to scan-line UI generation reveal animation."
+  },
+  {
+    id: "stageshow",
+    name: "StageShow \u2014 Faux Product UI",
+    category: "UI Library",
+    source: "Workspace",
+    skill: "stageshow",
+    summaryVi: "T\u1EA1o giao di\u1EC7n s\u1EA3n ph\u1EA9m m\xF4 ph\u1ECFng (faux product UI) s\u1EAFc n\xE9t l\xE0m \u1EA3nh hero, feature card ho\u1EB7c demo c\xF3 con tr\u1ECF di chuy\u1EC3n t\u01B0\u01A1ng t\xE1c b\u1EB1ng React + CSS thu\u1EA7n.",
+    summaryEn: "Build realistic faux product UIs as still illustrations or animated cursor walkthroughs for marketing heroes, feature cards, and docs using React and plain CSS.",
+    tags: ["faux-ui", "hero-demo", "product-shot", "cursor-walkthrough"],
+    promptVi: "D\xF9ng skill stageshow \u0111\u1EC3 d\u1EF1ng m\u1ED9t faux product UI l\xE0m \u1EA3nh minh h\u1ECDa hero/feature card v\u1EDBi khung c\u1EAFt g\u1ECDn g\xE0ng, n\u1ED9i dung t\u1EADp trung v\xE0o \u0111i\u1EC3m nh\u1EA5n v\xE0 con tr\u1ECF demo m\u01B0\u1EE3t m\xE0.",
+    promptEn: "Use the stageshow skill to craft a polished faux product UI hero/feature illustration with intentional framing, quiet context, and optional animated cursor walkthrough."
+  },
+  {
+    id: "lucian-uxui",
+    name: "Lucian UX/UI Prompt Library",
+    category: "UI Library",
+    source: "Workspace",
+    skill: "lucian-uxui",
+    summaryVi: "Th\u01B0 vi\u1EC7n 480+ component t\u01B0\u01A1ng t\xE1c kh\xF4ng ph\u1EE5 thu\u1ED9c framework (n\xFAt, toggle, th\u1EBB, \u0111\u0103ng nh\u1EADp, chart, kanban, pricing, hero...) h\u1ED7 tr\u1EE3 Light/Dark, b\xE0n ph\xEDm v\xE0 token --ux-*.",
+    summaryEn: "Growing library of 480+ dependency-free interactive UI elements (controls, cards, auth, charts, kanban, heroes, pricing) with Light/Dark themes and --ux-* tokens.",
+    tags: ["components", "interactive", "dependency-free", "ux-tokens"],
+    promptVi: "D\xF9ng skill lucian-uxui \u0111\u1EC3 t\xECm ki\u1EBFm c\xE1c ph\u1EA7n t\u1EED t\u01B0\u01A1ng t\xE1c ph\xF9 h\u1EE3p trong th\u01B0 vi\u1EC7n Lucian UX/UI v\xE0 port sang stack hi\u1EC7n t\u1EA1i c\u1EE7a d\u1EF1 \xE1n k\xE8m token --ux-*.",
+    promptEn: "Use the lucian-uxui skill to search for matching interactive elements in Lucian UX/UI Prompt and port them into the project's framework and theme."
+  },
+  {
+    id: "diagram-design",
+    name: "Diagram Design (27 Types)",
+    category: "UI Library",
+    source: "Workspace",
+    skill: "diagram-design",
+    summaryVi: "T\u1EA1o 27 lo\u1EA1i s\u01A1 \u0111\u1ED3 k\u1EF9 thu\u1EADt & s\u1EA3n ph\u1EA9m (ki\u1EBFn tr\xFAc, flowchart, sequence, ER, timeline, swimlane, Gantt, data flow...) d\u01B0\u1EDBi d\u1EA1ng HTML \u0111\u1ED9c l\u1EADp v\u1EDBi SVG inline.",
+    summaryEn: "Create 27 types of technical and product diagrams (architecture, flowchart, sequence, ER, timeline, swimlane, Gantt) as standalone HTML files with inline SVG.",
+    tags: ["diagrams", "svg", "architecture", "flowchart", "html"],
+    promptVi: "D\xF9ng skill diagram-design \u0111\u1EC3 v\u1EBD s\u01A1 \u0111\u1ED3 k\u1EF9 thu\u1EADt/lu\u1ED3ng h\u1EC7 th\u1ED1ng d\u01B0\u1EDBi d\u1EA1ng HTML + SVG inline s\u1EAFc n\xE9t, \u0111\u1ED3ng b\u1ED9 b\u1EA3ng m\xE0u th\u01B0\u01A1ng hi\u1EC7u.",
+    promptEn: "Use the diagram-design skill to generate a crisp standalone HTML + inline SVG technical/product diagram matched to the project's style guide."
+  },
+  {
+    id: "ui-ux-pro-max",
+    name: "UI/UX Pro Max Intelligence",
+    category: "Workflow",
+    source: "Global",
+    skill: "ui-ux-pro-max",
+    summaryVi: "C\u01A1 s\u1EDF tri th\u1EE9c thi\u1EBFt k\u1EBF g\u1ED3m 67 phong c\xE1ch, 161 b\u1EA3ng m\xE0u, 57 c\u1EB7p font, 99 nguy\xEAn t\u1EAFc UX v\xE0 25 lo\u1EA1i bi\u1EC3u \u0111\u1ED3 tr\xEAn 21 tech stack (React, Next.js, Vue, Flutter, SwiftUI...).",
+    summaryEn: "Design intelligence database with 67 styles, 161 palettes, 57 font pairings, 99 UX guidelines, and 25 chart types across 21 technology stacks.",
+    tags: ["palettes", "font-pairings", "charts", "ux-audit", "multi-stack"],
+    promptVi: "K\xEDch ho\u1EA1t skill ui-ux-pro-max \u0111\u1EC3 t\u01B0 v\u1EA5n phong c\xE1ch, b\u1EA3ng m\xE0u, c\u1EB7p font v\xE0 ki\u1EC3m tra nguy\xEAn t\u1EAFc UX cho giao di\u1EC7n n\xE0y tr\u01B0\u1EDBc khi code.",
+    promptEn: "Use the ui-ux-pro-max skill to recommend style, color palette, font pairing, and UX checklist before implementing this interface."
+  },
+  {
+    id: "oil-ui",
+    name: "Oil UI \u2014 Design & Visual Review",
+    category: "Workflow",
+    source: "Global",
+    skill: "oil-ui",
+    summaryVi: "Quy tr\xECnh thi\u1EBFt k\u1EBF theo \u0111\u1ECBnh h\u01B0\u1EDBng th\u1EA9m m\u1EF9 r\xF5 r\xE0ng, h\u1ED7 tr\u1EE3 t\u1EA1o trang HTML so s\xE1nh 3 phong c\xE1ch song song, ki\u1EC3m tra xung \u0111\u1ED9t DESIGN.md v\xE0 review qua \u1EA3nh ch\u1EE5p tr\xECnh duy\u1EC7t.",
+    summaryEn: "UI/UX design workflow establishing a visual north star, 3-direction side-by-side HTML comparison, DESIGN.md conflict checks, and screenshot-based UX polish.",
+    tags: ["visual-direction", "comparison", "screenshot-review", "design-md"],
+    promptVi: "S\u1EED d\u1EE5ng skill oil-ui \u0111\u1EC3 \u0111\u1ECBnh h\xECnh h\u01B0\u1EDBng th\u1ECB gi\xE1c, t\u1EA1o b\u1EA3n so s\xE1nh 3 phong c\xE1ch (n\u1EBFu c\u1EA7n) v\xE0 \u0111\xE1nh gi\xE1 l\u1EA1i ph\xE2n c\u1EA5p giao di\u1EC7n.",
+    promptEn: "Use the oil-ui skill to establish a clear visual north star, compare directions, and refine visual hierarchy."
+  },
+  {
+    id: "ui-styling",
+    name: "UI Styling (shadcn/ui + Tailwind)",
+    category: "UI Library",
+    source: "Global",
+    skill: "ui-styling",
+    summaryVi: "Chu\u1EA9n h\xF3a giao di\u1EC7n v\u1EDBi shadcn/ui (Radix UI + Tailwind CSS), t\u1EADp trung v\xE0o component chu\u1EA9n accessibility, theme system, dark mode v\xE0 responsive layout.",
+    summaryEn: "Style accessible UIs using shadcn/ui (Radix UI + Tailwind CSS), theme tokens, dark mode, and responsive layout patterns.",
+    tags: ["shadcn", "radix", "tailwind", "accessibility", "dark-mode"],
+    promptVi: "\xC1p d\u1EE5ng skill ui-styling \u0111\u1EC3 x\xE2y d\u1EF1ng component theo chu\u1EA9n shadcn/ui (Radix UI + Tailwind CSS), h\u1ED7 tr\u1EE3 dark mode v\xE0 accessibility \u0111\u1EA7y \u0111\u1EE7.",
+    promptEn: "Use the ui-styling skill to build accessible components with shadcn/ui (Radix UI + Tailwind CSS), dark mode, and responsive layouts."
+  }
+];
+
 // src/agy/mcp-server.mjs
 var APP_URI = "ui://ux-ui-hao/app.html";
 var SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -717,7 +865,7 @@ function readAppHtml() {
 function searchUiLearn({ query = "", scope = "all", limit = 8 } = {}) {
   const q = String(query || "").trim().toLowerCase();
   const cap = Math.max(1, Math.min(25, Number(limit) || 8));
-  const out = { query: String(query || ""), scope, dictionary: [], styles: [], designs: [] };
+  const out = { query: String(query || ""), scope, dictionary: [], styles: [], designs: [], localResources: [] };
   if (scope === "all" || scope === "dictionary" || scope === "styles") {
     const hits = searchLearn(learnui_default, q);
     if (scope === "all" || scope === "dictionary") {
@@ -769,6 +917,14 @@ function searchUiLearn({ query = "", scope = "all", limit = 8 } = {}) {
       pageUrl: pageUrl(item.row)
     }));
   }
+  if (scope === "all" || scope === "resources") {
+    const terms = q.split(/\s+/).filter(Boolean);
+    out.localResources = local_resources_default.filter((r) => {
+      if (!terms.length) return true;
+      const hay = `${r.name} ${r.category} ${r.skill} ${r.summaryVi} ${r.summaryEn} ${r.tags.join(" ")}`.toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    }).slice(0, cap);
+  }
   return out;
 }
 var RESOURCE_META = {
@@ -791,7 +947,7 @@ var TOOL_DEFINITIONS = [
       properties: {
         tab: {
           type: "string",
-          enum: ["gallery", "dictionary", "styles", "quiz"],
+          enum: ["gallery", "dictionary", "styles", "resources", "quiz"],
           description: "Optional initial tab to open."
         },
         query: {
@@ -822,7 +978,7 @@ var TOOL_DEFINITIONS = [
         query: { type: "string", description: "Search keyword (English or Chinese)." },
         scope: {
           type: "string",
-          enum: ["all", "gallery", "dictionary", "styles"],
+          enum: ["all", "gallery", "dictionary", "styles", "resources"],
           description: "Which dataset to search (default: all)."
         },
         limit: {
@@ -877,7 +1033,7 @@ function createMcpRuntime(options = {}) {
   });
   async function callTool(name, args = {}) {
     if (name === "open_ux_ui_hao") {
-      const tab = ["gallery", "dictionary", "styles", "quiz"].includes(args.tab) ? args.tab : "gallery";
+      const tab = ["gallery", "dictionary", "styles", "resources", "quiz"].includes(args.tab) ? args.tab : "gallery";
       const query = typeof args.query === "string" ? args.query.trim() : "";
       return {
         content: [
@@ -891,7 +1047,7 @@ function createMcpRuntime(options = {}) {
     }
     if (name === "ux_ui_hao_search") {
       const res = searchUiLearn(args);
-      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, and ${res.designs.length} gallery designs for "${res.query}".`;
+      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, ${res.designs.length} gallery designs, and ${res.localResources.length} local resources for "${res.query}".`;
       return {
         content: [{ type: "text", text: `${summary}
 
