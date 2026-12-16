@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import items from '../../data/items.json' with { type: 'json' };
+import resources from '../../data/resources.json' with { type: 'json' };
+import styles from '../../data/styles.json' with { type: 'json' };
 import { StateStore } from './storage.js';
 
 const APP_URI = 'ui://ux-ui-hao/app.html';
@@ -12,6 +14,7 @@ const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const ALLOWED_RPC_METHODS = new Set(['load', 'save']);
+const VALID_TABS = new Set(['styles', 'components', 'resources', 'favorites']);
 
 function resolveDataDir(argv = process.argv.slice(2)) {
   for (const arg of argv) {
@@ -37,16 +40,41 @@ function readAppHtml() {
   throw new Error('MCP App bundle missing (expected dist/app.html). Run: npm run build');
 }
 
-export function searchItems({ query = '', limit = 10 } = {}) {
+function matchTerms(haystack, terms) {
+  if (!terms.length) return true;
+  const hay = haystack.toLowerCase();
+  return terms.every((t) => hay.includes(t));
+}
+
+export function searchItems({ query = '', scope = 'all', limit = 10 } = {}) {
   const q = String(query || '').trim().toLowerCase();
   const cap = Math.max(1, Math.min(50, Number(limit) || 10));
   const terms = q.split(/\s+/).filter(Boolean);
-  const matched = items.filter((item) => {
-    if (!terms.length) return true;
-    const hay = `${item.title} ${item.category} ${item.summary} ${item.tokens.join(' ')}`.toLowerCase();
-    return terms.every((t) => hay.includes(t));
-  });
-  return { query: String(query || ''), total: matched.length, items: matched.slice(0, cap) };
+  const out = {
+    query: String(query || ''),
+    scope,
+    styles: [],
+    components: [],
+    resources: [],
+  };
+
+  if (scope === 'all' || scope === 'styles') {
+    out.styles = styles
+      .filter((s) => matchTerms(`${s.name} ${s.tagline} ${s.typography} ${s.signals.join(' ')}`, terms))
+      .slice(0, cap);
+  }
+  if (scope === 'all' || scope === 'components') {
+    out.components = items
+      .filter((c) => matchTerms(`${c.title} ${c.category} ${c.summary} ${c.tokens.join(' ')}`, terms))
+      .slice(0, cap);
+  }
+  if (scope === 'all' || scope === 'resources') {
+    out.resources = resources
+      .filter((r) => matchTerms(`${r.name} ${r.category} ${r.description} ${r.tags.join(' ')}`, terms))
+      .slice(0, cap);
+  }
+
+  return out;
 }
 
 const RESOURCE_META = {
@@ -59,14 +87,14 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'open_ux_ui_hao',
     title: 'UX UI Hao',
-    description: 'Mở bảng UX UI Hao trong side pane hoặc toàn trang để duyệt mẫu UI/UX và gửi prompt cho Agent.',
+    description: 'Mở bảng UX UI Hao trong side pane hoặc toàn trang để duyệt phong cách thiết kế, mẫu UI và tài nguyên thiết kế.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         tab: {
           type: 'string',
-          enum: ['library', 'favorites'],
+          enum: ['styles', 'components', 'resources', 'favorites'],
           description: 'Tab khởi tạo tùy chọn.',
         },
         query: {
@@ -88,14 +116,19 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'ux_ui_hao_search',
     title: 'Search UX UI Hao',
-    description: 'Tìm kiếm mẫu UI/UX, design tokens và prompt giao diện trong thư viện UX UI Hao.',
+    description: 'Tìm kiếm phong cách thiết kế, mẫu UI/UX, design tokens và tài nguyên thiết kế trong thư viện UX UI Hao.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       required: ['query'],
       properties: {
-        query: { type: 'string', description: 'Từ khóa tìm kiếm (ví dụ: bento, glass, command).' },
-        limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Số lượng kết quả tối đa.' },
+        query: { type: 'string', description: 'Từ khóa tìm kiếm (ví dụ: neo-brutalism, bento, oklch, icons).' },
+        scope: {
+          type: 'string',
+          enum: ['all', 'styles', 'components', 'resources'],
+          description: 'Phạm vi tìm kiếm (mặc định: all).',
+        },
+        limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Số lượng kết quả tối đa mỗi nhóm.' },
       },
     },
   },
@@ -123,7 +156,8 @@ export function createMcpRuntime(options = {}) {
 
   async function callTool(name, args = {}) {
     if (name === 'open_ux_ui_hao') {
-      const tab = ['library', 'favorites'].includes(args.tab) ? args.tab : 'library';
+      const requestedTab = args.tab === 'library' ? 'components' : args.tab;
+      const tab = VALID_TABS.has(requestedTab) ? requestedTab : 'styles';
       const query = typeof args.query === 'string' ? args.query.trim() : '';
       return {
         content: [
@@ -138,8 +172,9 @@ export function createMcpRuntime(options = {}) {
 
     if (name === 'ux_ui_hao_search') {
       const res = searchItems(args);
+      const summary = `Found ${res.styles.length} styles, ${res.components.length} components, ${res.resources.length} resources for "${res.query}".`;
       return {
-        content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
+        content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(res, null, 2)}` }],
         structuredContent: res,
       };
     }
@@ -207,7 +242,7 @@ export function createMcpRuntime(options = {}) {
             {
               uri: APP_URI,
               name: 'UX UI Hao',
-              description: 'Starter MCP App UI cho UX UI Hao.',
+              description: 'Thư viện phong cách thiết kế, mẫu UI và tài nguyên thiết kế UX UI Hao.',
               mimeType: 'text/html;profile=mcp-app',
               _meta: RESOURCE_META,
             },

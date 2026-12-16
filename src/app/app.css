@@ -18,16 +18,17 @@ body {
 }
 
 .uxh-shell {
-  max-width: 960px;
+  max-width: 1020px;
   margin: 0 auto;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .uxh-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -49,11 +50,13 @@ body {
 
 .uxh-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .uxh-tab,
-.uxh-btn {
+.uxh-btn,
+.uxh-chip {
   border: 1px solid var(--color-border-primary, #d1d5db);
   background: var(--color-background-secondary, #f9fafb);
   color: var(--color-text-primary, #111827);
@@ -64,11 +67,24 @@ body {
   cursor: pointer;
 }
 
+.uxh-chip {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
 .uxh-tab.is-active,
+.uxh-chip.is-active,
 .uxh-btn-primary {
   background: var(--color-text-primary, #111827);
   color: var(--color-text-inverse, #ffffff);
   border-color: transparent;
+}
+
+.uxh-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .uxh-search {
@@ -82,9 +98,15 @@ body {
   outline: none;
 }
 
+.uxh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .uxh-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 12px;
 }
 
@@ -111,6 +133,26 @@ body {
   border-radius: 999px;
   border: 1px solid var(--color-border-primary, #d1d5db);
   color: var(--color-text-secondary, #6b7280);
+  white-space: nowrap;
+}
+
+.uxh-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uxh-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.35));
+}
+
+.uxh-meta {
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+  margin: 0;
 }
 
 .uxh-tokens {
@@ -130,13 +172,27 @@ body {
 
 .uxh-actions {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   margin-top: auto;
   padding-top: 4px;
 }
 
+.uxh-actions-right {
+  display: flex;
+  gap: 6px;
+}
+
 .uxh-status {
   font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.uxh-empty {
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--color-border-primary, #d1d5db);
+  border-radius: 12px;
   color: var(--color-text-secondary, #6b7280);
 }

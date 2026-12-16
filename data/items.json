@@ -16,12 +16,28 @@
     "prompt": "Tạo component Command Palette mở bằng phím tắt Cmd/Ctrl+K, hỗ trợ lọc danh sách theo thời gian thực, chọn bằng phím mũi tên lên/xuống và Enter."
   },
   {
-    "id": "glass-card",
-    "title": "Frosted Glass Card",
-    "category": "Style",
-    "summary": "Thẻ kính mờ với nền bán trong suốt, viền mảnh 1px độ tương phản thấp và hiệu ứng blur nền.",
-    "tokens": ["background: rgba(255,255,255,0.08)", "backdrop-filter: blur(16px)", "border: 1px solid rgba(255,255,255,0.14)"],
-    "prompt": "Tạo card theo phong cách Frosted Glass với nền bán trong suốt, backdrop-filter blur(16px), viền 1px mảnh và đảm bảo độ tương phản chữ WCAG AA."
+    "id": "sticky-glass-navbar",
+    "title": "Sticky Glass Navbar",
+    "category": "Navigation",
+    "summary": "Thanh điều hướng ghim trên cùng với nền kính mờ tự động xuất hiện viền khi cuộn trang.",
+    "tokens": ["position: sticky", "top: 0", "backdrop-filter: blur(12px)", "height: 56px"],
+    "prompt": "Xây dựng Sticky Navbar cao 56px ghim top: 0, nền trong suốt mờ dần khi cuộn, có logo trái, menu giữa và nút CTA phải."
+  },
+  {
+    "id": "data-table-toolbar",
+    "title": "Filterable Data Table",
+    "category": "Data Display",
+    "summary": "Bảng dữ liệu có thanh công cụ lọc nhanh, sắp xếp cột, trạng thái rỗng và số liệu monospace căn phải.",
+    "tokens": ["font-variant-numeric: tabular-nums", "border-collapse: collapse", "row-height: 44px"],
+    "prompt": "Tạo bảng dữ liệu SaaS có thanh tìm kiếm/lọc trạng thái phía trên, số liệu dùng tabular-nums căn phải, hover row nhẹ và responsive cuộn ngang trên mobile."
+  },
+  {
+    "id": "pricing-tier-cards",
+    "title": "3-Tier Pricing Cards",
+    "category": "Marketing",
+    "summary": "Khối bảng giá 3 gói có nút chuyển Tháng/Năm và thẻ gói đề xuất nổi bật viền nhấn.",
+    "tokens": ["grid-template-columns: repeat(3, minmax(0, 1fr))", "badge: Popular"],
+    "prompt": "Thiết kế khối bảng giá 3 gói (Starter, Pro nổi bật, Enterprise) kèm toggle chuyển đổi thanh toán Tháng/Năm và danh sách tính năng có icon check."
   },
   {
     "id": "inline-toast",

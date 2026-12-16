@@ -6,6 +6,8 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import items from '../../data/items.json';
+import resources from '../../data/resources.json';
+import styles from '../../data/styles.json';
 import { installSafeStorageShim, mcpRemoteApi } from './mcp-bridge.js';
 import { createChatBridge } from './chat-bridge.js';
 import appCss from './app.css';
@@ -16,6 +18,8 @@ const styleEl = document.createElement('style');
 styleEl.textContent = appCss;
 document.head.append(styleEl);
 
+const VALID_TABS = new Set(['styles', 'components', 'resources', 'favorites']);
+
 function applyThemeContext(ctx) {
   const theme = ctx?.theme === 'dark' ? 'dark' : 'light';
   applyDocumentTheme(theme);
@@ -25,15 +29,26 @@ function applyThemeContext(ctx) {
   }
 }
 
+function buildAllEntries() {
+  return [
+    ...styles.map((s) => ({ kind: 'style', key: `style:${s.id}`, data: s })),
+    ...items.map((c) => ({ kind: 'component', key: `component:${c.id}`, data: c })),
+    ...resources.map((r) => ({ kind: 'resource', key: `resource:${r.id}`, data: r })),
+  ];
+}
+
 function UxUiHaoApp() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('library');
+  const [tab, setTab] = useState('styles');
+  const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState([]);
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState('');
   const [bridges, setBridges] = useState({ api: null, chat: null });
+
+  const allEntries = useMemo(buildAllEntries, []);
 
   useEffect(() => {
     let alive = true;
@@ -46,7 +61,11 @@ function UxUiHaoApp() {
 
     const applyToolArgs = (payload) => {
       if (!payload) return;
-      if (payload.tab === 'library' || payload.tab === 'favorites') setTab(payload.tab);
+      const nextTab = payload.tab === 'library' ? 'components' : payload.tab;
+      if (VALID_TABS.has(nextTab)) {
+        setTab(nextTab);
+        setCategory('all');
+      }
       if (typeof payload.query === 'string') setQuery(payload.query);
     };
 
@@ -75,19 +94,41 @@ function UxUiHaoApp() {
     };
   }, []);
 
+  const categories = useMemo(() => {
+    if (tab === 'components') {
+      return ['all', ...new Set(items.map((x) => x.category))];
+    }
+    if (tab === 'resources') {
+      return ['all', ...new Set(resources.map((x) => x.category))];
+    }
+    return [];
+  }, [tab]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (tab === 'favorites' && !favorites.includes(item.id)) return false;
-      if (!q) return true;
-      return `${item.title} ${item.category} ${item.summary} ${item.tokens.join(' ')}`.toLowerCase().includes(q);
-    });
-  }, [tab, query, favorites]);
+    return allEntries.filter(({ kind, key, data }) => {
+      if (tab === 'styles' && kind !== 'style') return false;
+      if (tab === 'components' && kind !== 'component') return false;
+      if (tab === 'resources' && kind !== 'resource') return false;
+      if (tab === 'favorites' && !favorites.includes(key) && !favorites.includes(data.id)) return false;
 
-  const toggleFavorite = async (id) => {
-    const nextFavorites = favorites.includes(id)
-      ? favorites.filter((x) => x !== id)
-      : [...favorites, id];
+      if (category !== 'all' && data.category !== category) return false;
+      if (!q) return true;
+
+      const text =
+        kind === 'style'
+          ? `${data.name} ${data.tagline} ${data.typography} ${data.signals.join(' ')}`
+          : kind === 'component'
+            ? `${data.title} ${data.category} ${data.summary} ${data.tokens.join(' ')}`
+            : `${data.name} ${data.category} ${data.description} ${data.tags.join(' ')}`;
+      return text.toLowerCase().includes(q);
+    });
+  }, [allEntries, tab, category, query, favorites]);
+
+  const toggleFavorite = async (key) => {
+    const nextFavorites = favorites.includes(key)
+      ? favorites.filter((x) => x !== key)
+      : [...favorites, key];
     setFavorites(nextFavorites);
     if (!bridges.api) return;
     try {
@@ -99,11 +140,21 @@ function UxUiHaoApp() {
     }
   };
 
-  const sendPrompt = async (item) => {
+  const sendEntryPrompt = async (entry) => {
     if (!bridges.chat) return;
-    const res = await bridges.chat.sendToChat(
-      `[UX UI Hao · ${item.title}]\n${item.prompt}\n\nDesign Tokens:\n- ${item.tokens.join('\n- ')}`,
-    );
+    let text = '';
+    if (entry.kind === 'style') {
+      const s = entry.data;
+      text = `[UX UI Hao · Phong cách ${s.name}]\n${s.prompt}\n\nBảng màu: ${s.palette.join(', ')}\nTypography: ${s.typography}\nDấu hiệu: ${s.signals.join('; ')}`;
+    } else if (entry.kind === 'component') {
+      const c = entry.data;
+      text = `[UX UI Hao · Component ${c.title}]\n${c.prompt}\n\nDesign Tokens:\n- ${c.tokens.join('\n- ')}`;
+    } else {
+      const r = entry.data;
+      text = `[UX UI Hao · Tài nguyên ${r.name}]\n${r.prompt}\nTham khảo: ${r.url}`;
+    }
+
+    const res = await bridges.chat.sendToChat(text);
     if (res.ok) {
       setStatus(res.mode === 'clipboard' ? 'Đã copy prompt vào clipboard' : 'Đã gửi prompt cho Agent');
     } else {
@@ -121,63 +172,155 @@ function UxUiHaoApp() {
       <header className="uxh-header">
         <div>
           <h1 className="uxh-title">UX UI Hao</h1>
-          <p className="uxh-subtitle">Starter Template · Antigravity MCP App</p>
+          <p className="uxh-subtitle">Phong cách thiết kế · Mẫu UI · Tài nguyên</p>
         </div>
         <div className="uxh-tabs">
           <button
             type="button"
-            className={`uxh-tab ${tab === 'library' ? 'is-active' : ''}`}
-            onClick={() => setTab('library')}
+            className={`uxh-tab ${tab === 'styles' ? 'is-active' : ''}`}
+            onClick={() => { setTab('styles'); setCategory('all'); }}
           >
-            Thư viện ({items.length})
+            Phong cách ({styles.length})
+          </button>
+          <button
+            type="button"
+            className={`uxh-tab ${tab === 'components' ? 'is-active' : ''}`}
+            onClick={() => { setTab('components'); setCategory('all'); }}
+          >
+            Mẫu UI ({items.length})
+          </button>
+          <button
+            type="button"
+            className={`uxh-tab ${tab === 'resources' ? 'is-active' : ''}`}
+            onClick={() => { setTab('resources'); setCategory('all'); }}
+          >
+            Tài nguyên ({resources.length})
           </button>
           <button
             type="button"
             className={`uxh-tab ${tab === 'favorites' ? 'is-active' : ''}`}
-            onClick={() => setTab('favorites')}
+            onClick={() => { setTab('favorites'); setCategory('all'); }}
           >
             Đã lưu ({favorites.length})
           </button>
         </div>
       </header>
 
-      <input
-        className="uxh-search"
-        type="search"
-        placeholder="Tìm mẫu UI, token hoặc từ khóa..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="uxh-toolbar">
+        <input
+          className="uxh-search"
+          type="search"
+          placeholder="Tìm phong cách, component, token hoặc tài nguyên..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {categories.length > 0 && (
+          <div className="uxh-chips">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`uxh-chip ${category === cat ? 'is-active' : ''}`}
+                onClick={() => setCategory(cat)}
+              >
+                {cat === 'all' ? 'Tất cả' : cat}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {status && <div className="uxh-status">{status}</div>}
 
-      <div className="uxh-grid">
-        {filtered.map((item) => {
-          const isFav = favorites.includes(item.id);
-          return (
-            <article key={item.id} className="uxh-card">
-              <div className="uxh-card-top">
-                <strong>{item.title}</strong>
-                <span className="uxh-badge">{item.category}</span>
-              </div>
-              <p style={{ margin: 0 }}>{item.summary}</p>
-              <div className="uxh-tokens">
-                {item.tokens.map((token) => (
-                  <code key={token} className="uxh-token">{token}</code>
-                ))}
-              </div>
-              <div className="uxh-actions">
-                <button type="button" className="uxh-btn" onClick={() => toggleFavorite(item.id)}>
-                  {isFav ? '★ Đã lưu' : '☆ Lưu'}
-                </button>
-                <button type="button" className="uxh-btn uxh-btn-primary" onClick={() => sendPrompt(item)}>
-                  {canSendDirect ? 'Gửi cho Agent' : 'Copy Prompt'}
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      {filtered.length === 0 ? (
+        <div className="uxh-empty">Không có mục nào khớp với bộ lọc hiện tại.</div>
+      ) : (
+        <div className="uxh-grid">
+          {filtered.map((entry) => {
+            const { kind, key, data } = entry;
+            const isFav = favorites.includes(key) || favorites.includes(data.id);
+
+            return (
+              <article key={key} className="uxh-card">
+                <div className="uxh-card-top">
+                  <strong>{kind === 'component' ? data.title : data.name}</strong>
+                  <span className="uxh-badge">
+                    {kind === 'style' ? 'Style' : data.category}
+                  </span>
+                </div>
+
+                {kind === 'style' && (
+                  <>
+                    <div className="uxh-swatches" title={data.palette.join(' · ')}>
+                      {data.palette.map((hex) => (
+                        <span
+                          key={hex}
+                          className="uxh-swatch"
+                          style={{ background: hex }}
+                          title={hex}
+                        />
+                      ))}
+                    </div>
+                    <p style={{ margin: 0 }}>{data.tagline}</p>
+                    <p className="uxh-meta">Font: {data.typography}</p>
+                    <div className="uxh-tokens">
+                      {data.signals.map((sig) => (
+                        <span key={sig} className="uxh-token">{sig}</span>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {kind === 'component' && (
+                  <>
+                    <p style={{ margin: 0 }}>{data.summary}</p>
+                    <div className="uxh-tokens">
+                      {data.tokens.map((token) => (
+                        <code key={token} className="uxh-token">{token}</code>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {kind === 'resource' && (
+                  <>
+                    <p style={{ margin: 0 }}>{data.description}</p>
+                    <div className="uxh-tokens">
+                      {data.tags.map((tag) => (
+                        <span key={tag} className="uxh-token">#{tag}</span>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                <div className="uxh-actions">
+                  <button type="button" className="uxh-btn" onClick={() => toggleFavorite(key)}>
+                    {isFav ? '★ Đã lưu' : '☆ Lưu'}
+                  </button>
+                  <div className="uxh-actions-right">
+                    {kind === 'resource' && (
+                      <button
+                        type="button"
+                        className="uxh-btn"
+                        onClick={() => bridges.chat?.openExternal(data.url)}
+                      >
+                        Mở web
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="uxh-btn uxh-btn-primary"
+                      onClick={() => sendEntryPrompt(entry)}
+                    >
+                      {canSendDirect ? 'Gửi cho Agent' : 'Copy Prompt'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

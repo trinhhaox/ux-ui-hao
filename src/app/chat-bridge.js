@@ -13,6 +13,15 @@ export function createChatBridge(app) {
     canSend() {
       return Boolean(getCaps().message);
     },
+    async openExternal(url) {
+      const target = String(url || '').trim();
+      if (!/^https?:\/\//i.test(target)) return;
+      if (getCaps().openLinks && typeof app.openLink === 'function') {
+        await app.openLink({ url: target });
+        return;
+      }
+      window.open(target, '_blank', 'noopener,noreferrer');
+    },
     async sendToChat(text) {
       const value = String(text || '').trim();
       if (!value) return { ok: false, reason: 'empty' };

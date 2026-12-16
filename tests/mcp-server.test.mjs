@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER = path.join(ROOT, 'dist', 'mcp-server.mjs');
 
-test('dist/mcp-server.mjs handles initialize, tools, host_rpc, and resources/read', async () => {
+test('dist/mcp-server.mjs handles initialize, scoped search, host_rpc, and resources/read', async () => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'ux-ui-hao-test-'));
   const child = spawn(process.execPath, [SERVER, `--data-dir=${dataDir}`], {
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -42,26 +42,39 @@ test('dist/mcp-server.mjs handles initialize, tools, host_rpc, and resources/rea
       ['open_ux_ui_hao', 'ux_ui_hao_search', 'host_rpc'],
     );
 
-    const search = await rpc(3, 'tools/call', {
+    const searchStyle = await rpc(3, 'tools/call', {
       name: 'ux_ui_hao_search',
-      arguments: { query: 'bento' },
+      arguments: { query: 'brutalism', scope: 'styles' },
     });
-    assert.equal(search.result.structuredContent.items[0].id, 'bento-grid');
+    assert.equal(searchStyle.result.structuredContent.styles[0].id, 'neo-brutalism');
+    assert.equal(searchStyle.result.structuredContent.components.length, 0);
 
-    const save = await rpc(4, 'tools/call', {
+    const searchResource = await rpc(4, 'tools/call', {
+      name: 'ux_ui_hao_search',
+      arguments: { query: 'oklch', scope: 'resources' },
+    });
+    assert.equal(searchResource.result.structuredContent.resources[0].id, 'oklch-color-picker');
+
+    const searchComponent = await rpc(5, 'tools/call', {
+      name: 'ux_ui_hao_search',
+      arguments: { query: 'bento', scope: 'components' },
+    });
+    assert.equal(searchComponent.result.structuredContent.components[0].id, 'bento-grid');
+
+    const save = await rpc(6, 'tools/call', {
       name: 'host_rpc',
-      arguments: { method: 'save', args: [{ revision: 0, data: { favorites: ['bento-grid'] } }] },
+      arguments: { method: 'save', args: [{ revision: 0, data: { favorites: ['style:neo-brutalism'] } }] },
     });
     assert.equal(save.result.structuredContent.ok, true);
     assert.equal(save.result.structuredContent.value.revision, 1);
 
-    const load = await rpc(5, 'tools/call', {
+    const load = await rpc(7, 'tools/call', {
       name: 'host_rpc',
       arguments: { method: 'load' },
     });
-    assert.deepEqual(load.result.structuredContent.value.data.favorites, ['bento-grid']);
+    assert.deepEqual(load.result.structuredContent.value.data.favorites, ['style:neo-brutalism']);
 
-    const res = await rpc(6, 'resources/read', { uri: 'ui://ux-ui-hao/app.html' });
+    const res = await rpc(8, 'resources/read', { uri: 'ui://ux-ui-hao/app.html' });
     assert.equal(res.result.contents[0].mimeType, 'text/html;profile=mcp-app');
     assert.match(res.result.contents[0].text, /UX UI Hao/);
   } finally {
