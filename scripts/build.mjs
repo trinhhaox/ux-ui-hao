@@ -11,17 +11,18 @@ const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
 await mkdir(DIST, { recursive: true });
 
 await build({
-  entryPoints: [path.join(ROOT, 'src/server/mcp-server.mjs')],
+  entryPoints: [path.join(ROOT, 'src/agy/mcp-server.mjs')],
   outfile: path.join(DIST, 'mcp-server.mjs'),
   bundle: true,
   format: 'esm',
   platform: 'node',
   target: 'node22',
   external: ['node:*'],
+  legalComments: 'eof',
 });
 
 const appBundle = await build({
-  entryPoints: [path.join(ROOT, 'src/app/app-entry.jsx')],
+  entryPoints: [path.join(ROOT, 'src/agy/app-entry.jsx')],
   bundle: true,
   write: false,
   format: 'iife',
@@ -32,6 +33,7 @@ const appBundle = await build({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
+  legalComments: 'eof',
 });
 
 const safeScript = appBundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
@@ -51,4 +53,4 @@ const html = `<!doctype html>
 `;
 
 await writeFile(path.join(DIST, 'app.html'), html, 'utf8');
-console.log(`Built ${pkg.name}@${pkg.version} -> dist/mcp-server.mjs + dist/app.html`);
+console.log(`Built ${pkg.name}@${pkg.version} -> dist/mcp-server.mjs + dist/app.html (${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MiB)`);

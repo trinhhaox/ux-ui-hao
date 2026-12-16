@@ -1,23 +1,37 @@
 {
   "name": "ux-ui-hao",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
+  "private": false,
   "type": "module",
-  "description": "UX UI Hao starter template for Antigravity MCP App Plugin",
+  "description": "UX UI Hao plugin for Antigravity (13,500+ UI designs, 62 interactive components, 44 styles, bilingual Vietnamese/English)",
   "license": "MIT",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "check": "npm run build && npm test"
+    "test": "node --import tsx --test tests/*.test.mjs",
+    "check": "npm run build && npm test && node scripts/verify-plugin.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.4",
-    "esbuild": "^0.28.1",
-    "lucide-react": "^1.92.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  }
+    "esbuild": "0.28.1",
+    "jsdom": "^29.1.1",
+    "lucide": "^1.47.0",
+    "lucide-react": "1.47.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tsx": "4.20.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trinhhaox/ux-ui-hao.git"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "mcp-app",
+    "ux-ui-hao",
+    "vibe-coding"
+  ]
 }

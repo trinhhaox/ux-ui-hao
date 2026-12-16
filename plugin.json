@@ -1,19 +1,23 @@
 {
   "name": "ux-ui-hao",
   "displayName": "UX UI Hao",
-  "version": "0.1.0",
-  "description": "UX UI Hao — Antigravity MCP App plugin cho phong cách thiết kế, mẫu UI/UX, design tokens và tài nguyên thiết kế.",
+  "version": "0.2.0",
+  "description": "UX UI Hao — 13,500+ mẫu thiết kế UI, 62 từ điển component tương tác, 44 phong cách thị giác & Vibe Coding studio (Tiếng Việt / English).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Mở bảng UX UI Hao để chọn phong cách thiết kế và tài nguyên UI",
-    "Tìm phong cách Neo-Brutalism hoặc Dark Obsidian SaaS trong UX UI Hao",
-    "Tìm tài nguyên màu OKLCH và icon trong UX UI Hao"
+    "Mở bảng UX UI Hao, giúp tôi chọn một mẫu tham khảo cho SaaS Dashboard",
+    "Tìm hiệu ứng Text Scramble hoặc Bento Grid trong từ điển UI của UX UI Hao",
+    "Áp dụng phong cách Neo-Brutalism hoặc Swiss Style để thiết kế lại trang hiện tại"
   ],
+  "homepage": "https://github.com/trinhhaox/ux-ui-hao",
+  "repository": "https://github.com/trinhhaox/ux-ui-hao",
   "license": "MIT",
   "keywords": [
     "antigravity-plugin",
     "mcp-app",
-    "ux-ui",
-    "design-system"
+    "ui-design",
+    "vibe-coding",
+    "design-system",
+    "ux-ui-hao"
   ]
 }

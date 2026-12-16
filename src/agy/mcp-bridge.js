@@ -3,7 +3,7 @@ export function installSafeStorageShim() {
     let broken = false;
     try {
       const s = globalThis[key];
-      const probe = '__ux_ui_hao_probe__';
+      const probe = '__agy_probe__';
       s.setItem(probe, '1');
       s.removeItem(probe);
     } catch {
@@ -22,7 +22,22 @@ export function installSafeStorageShim() {
     try {
       Object.defineProperty(globalThis, key, { value: shim, configurable: true });
     } catch {
-      // Ignore if host locks descriptor
+      // Ignore if host locks global storage descriptor
+    }
+  }
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID !== 'function' && typeof c.getRandomValues === 'function') {
+    const randomUUID = () => {
+      const b = c.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const hex = Array.from(b, (v) => v.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    };
+    try {
+      Object.defineProperty(c, 'randomUUID', { value: randomUUID, configurable: true });
+    } catch {
+      // Ignore if host freezes crypto
     }
   }
 }
@@ -69,11 +84,16 @@ export function mcpRemoteApi(app, methods, { toolName = 'host_rpc', maxConcurren
             arguments: { method, args },
           });
           if (result?.isError) {
-            throw new Error(result.content?.[0]?.text || `Host RPC failed: ${method}`);
+            const msg = result.content?.[0]?.text || `Host operation failed: ${method}`;
+            throw new Error(msg);
           }
           const payload = result?.structuredContent;
           if (payload?.ok === true) return payload.value;
-          throw new Error(payload?.error || `Host RPC failed: ${method}`);
+          const errMsg =
+            typeof payload?.error === 'string'
+              ? payload.error
+              : payload?.error?.message || `Host operation failed: ${method}`;
+          throw new Error(errMsg);
         }),
     ]),
   );

@@ -1,85 +1,133 @@
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
-import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import UiLearnHost from '../src/host.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SERVER = path.join(ROOT, 'dist', 'mcp-server.mjs');
-
-test('dist/mcp-server.mjs handles initialize, scoped search, host_rpc, and resources/read', async () => {
-  const dataDir = await mkdtemp(path.join(tmpdir(), 'ux-ui-hao-test-'));
-  const child = spawn(process.execPath, [SERVER, `--data-dir=${dataDir}`], {
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-  const rl = createInterface({ input: child.stdout });
+function startMcpClient(dataDir) {
+  const child = spawn(
+    process.execPath,
+    ['dist/mcp-server.mjs', `--data-dir=${dataDir}`],
+    { stdio: ['pipe', 'pipe', 'pipe'] },
+  );
   const pending = new Map();
+  let nextId = 1;
+  const rl = createInterface({ input: child.stdout, crlfDelay: Infinity });
   rl.on('line', (line) => {
     const msg = JSON.parse(line);
-    const resolve = pending.get(msg.id);
-    if (resolve) {
+    if (msg.id != null && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
       pending.delete(msg.id);
-      resolve(msg);
+      if (msg.error) reject(new Error(msg.error.message));
+      else resolve(msg.result);
     }
   });
-
-  const rpc = (id, method, params = {}) =>
-    new Promise((resolve) => {
-      pending.set(id, resolve);
+  const request = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
       child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
     });
-
-  try {
-    const init = await rpc(1, 'initialize', { protocolVersion: '2025-06-18' });
-    assert.equal(init.result.serverInfo.name, 'ux-ui-hao');
-
-    const tools = await rpc(2, 'tools/list');
-    assert.deepEqual(
-      tools.result.tools.map((t) => t.name),
-      ['open_ux_ui_hao', 'ux_ui_hao_search', 'host_rpc'],
-    );
-
-    const searchStyle = await rpc(3, 'tools/call', {
-      name: 'ux_ui_hao_search',
-      arguments: { query: 'brutalism', scope: 'styles' },
-    });
-    assert.equal(searchStyle.result.structuredContent.styles[0].id, 'neo-brutalism');
-    assert.equal(searchStyle.result.structuredContent.components.length, 0);
-
-    const searchResource = await rpc(4, 'tools/call', {
-      name: 'ux_ui_hao_search',
-      arguments: { query: 'oklch', scope: 'resources' },
-    });
-    assert.equal(searchResource.result.structuredContent.resources[0].id, 'oklch-color-picker');
-
-    const searchComponent = await rpc(5, 'tools/call', {
-      name: 'ux_ui_hao_search',
-      arguments: { query: 'bento', scope: 'components' },
-    });
-    assert.equal(searchComponent.result.structuredContent.components[0].id, 'bento-grid');
-
-    const save = await rpc(6, 'tools/call', {
-      name: 'host_rpc',
-      arguments: { method: 'save', args: [{ revision: 0, data: { favorites: ['style:neo-brutalism'] } }] },
-    });
-    assert.equal(save.result.structuredContent.ok, true);
-    assert.equal(save.result.structuredContent.value.revision, 1);
-
-    const load = await rpc(7, 'tools/call', {
-      name: 'host_rpc',
-      arguments: { method: 'load' },
-    });
-    assert.deepEqual(load.result.structuredContent.value.data.favorites, ['style:neo-brutalism']);
-
-    const res = await rpc(8, 'resources/read', { uri: 'ui://ux-ui-hao/app.html' });
-    assert.equal(res.result.contents[0].mimeType, 'text/html;profile=mcp-app');
-    assert.match(res.result.contents[0].text, /UX UI Hao/);
-  } finally {
+  const close = async () => {
     rl.close();
-    child.kill();
-    await rm(dataDir, { recursive: true, force: true });
+    child.stdin.end();
+    await new Promise((resolve) => child.once('exit', resolve));
+  };
+  return { request, close };
+}
+
+test('bundled MCP stdio server handles initialize, tools, resources, and host_rpc persistence', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'qiaomu-ui-learn-agy-'));
+  const client = startMcpClient(dir);
+  try {
+    const init = await client.request('initialize', { protocolVersion: '2025-06-18' });
+    assert.equal(init.protocolVersion, '2025-06-18');
+    assert.equal(init.serverInfo.name, 'ux-ui-hao');
+
+    const { tools } = await client.request('tools/list');
+    const names = tools.map((t) => t.name);
+    assert.deepEqual(names, ['open_ux_ui_hao', 'ux_ui_hao_search', 'ux_ui_hao_notes', 'host_rpc']);
+    const launcher = tools.find((t) => t.name === 'open_ux_ui_hao');
+    assert.equal(launcher._meta.ui.resourceUri, 'ui://ux-ui-hao/app.html');
+    assert.equal(launcher._meta['com.google.antigravity/ui'].entrypoints.length, 2);
+
+    const { resources } = await client.request('resources/list');
+    assert.equal(resources[0].uri, 'ui://ux-ui-hao/app.html');
+    assert.equal(resources[0].mimeType, 'text/html;profile=mcp-app');
+
+    const readRes = await client.request('resources/read', { uri: 'ui://ux-ui-hao/app.html' });
+    const appHtml = readRes.contents[0].text;
+    assert.ok(appHtml.includes('<!doctype html>'));
+    assert.ok(appHtml.includes('qpg-dsh-surface qpg-dsh-host'), 'app.html must mount inside qpg-dsh-surface qpg-dsh-host');
+    assert.match(appHtml, /--text-normal:\s*var\(--color-text-primary/, 'app.html must bridge --text-normal from --color-text-primary');
+
+    const openEmpty = await client.request('tools/call', { name: 'open_ux_ui_hao', arguments: {} });
+    assert.equal(openEmpty.structuredContent.tab, 'gallery');
+
+    const searchRes = await client.request('tools/call', {
+      name: 'ux_ui_hao_search',
+      arguments: { query: 'glassmorphism', scope: 'all', limit: 3 },
+    });
+    assert.ok(searchRes.structuredContent.styles.length >= 1);
+
+    const writeNote = await client.request('tools/call', {
+      name: 'ux_ui_hao_notes',
+      arguments: { action: 'write', path: 'study.md', text: '# Notes\nTest' },
+    });
+    assert.equal(writeNote.structuredContent.path, 'study.md');
+
+    const loaded = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'load', args: [] },
+    });
+    assert.equal(loaded.structuredContent.ok, true);
+    assert.equal(loaded.structuredContent.value.revision, 0);
+
+    const saved = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'save', args: [{ revision: 0, data: { language: 'vi' } }] },
+    });
+    assert.equal(saved.structuredContent.ok, true);
+    assert.equal(saved.structuredContent.value.revision, 1);
+
+    const badCopyType = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'copyText', args: [{ text: 123 }] },
+    });
+    assert.equal(badCopyType.structuredContent.ok, false);
+    assert.match(badCopyType.structuredContent.error, /string/);
+
+    const oversizeCopy = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'copyText', args: [{ text: 'a'.repeat(2 * 1024 * 1024 + 1) }] },
+    });
+    assert.equal(oversizeCopy.structuredContent.ok, false);
+    assert.match(oversizeCopy.structuredContent.error, /2 MB/);
+  } finally {
+    await client.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('UiLearnHost.copyText delegates valid text to configured clipboardWriter', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'qiaomu-ui-learn-host-copy-'));
+  const copied = [];
+  try {
+    const host = new UiLearnHost({
+      dataDir: dir,
+      clipboardWriter: async (text) => {
+        copied.push(text);
+        return Buffer.byteLength(text, 'utf8');
+      },
+    });
+    const res = await host.copyText({ text: '乔木 UI 复刻提示词' });
+    assert.equal(res.ok, true);
+    assert.equal(res.bytes, Buffer.byteLength('乔木 UI 复刻提示词', 'utf8'));
+    assert.deepEqual(copied, ['乔木 UI 复刻提示词']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

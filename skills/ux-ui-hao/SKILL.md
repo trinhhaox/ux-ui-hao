@@ -1,16 +1,17 @@
 ---
 name: ux-ui-hao
 description: >-
-  Tra cứu phong cách thiết kế (styles), mẫu UI/UX (components), design tokens và
-  tài nguyên thiết kế (resources) của UX UI Hao; mở bảng tương tác UX UI Hao
-  trong side pane hoặc toàn trang.
+  Browse 13,500+ real UI designs, a 62-entry interactive UI dictionary,
+  44 visual styles, and an aesthetic quiz; search design tokens/prompts via MCP
+  and send Vibe Coding replication briefs directly into the Antigravity chat.
 ---
 
 # UX UI Hao (`ux-ui-hao`)
 
-Sử dụng skill này khi người dùng cần chọn phong cách thiết kế, tìm mẫu component, tra cứu tài nguyên UI/UX, hoặc muốn mở bảng **UX UI Hao**.
+Use this skill when the user wants UI design references, component anatomy, visual style signals, aesthetic training, or Vibe Coding replication prompts.
 
-## MCP Tools
+## Available MCP Tools
 
-- `open_ux_ui_hao({ tab?, query? })`: Mở giao diện **UX UI Hao** (`styles` | `components` | `resources` | `favorites`) với từ khóa lọc tùy chọn.
-- `ux_ui_hao_search({ query, scope?, limit? })`: Tìm kiếm phong cách thiết kế, mẫu UI/UX và tài nguyên thiết kế (`all` | `styles` | `components` | `resources`).
+- `open_ux_ui_hao({ tab?, query? })`: Opens the interactive **UX UI Hao** MCP App in the side pane (`gallery` | `dictionary` | `styles` | `quiz`) with an optional search query.
+- `ux_ui_hao_search({ query, scope?, limit? })`: Searches across `all`, `gallery`, `dictionary`, and `styles`, returning structured design specs, API cheat sheets, style recognition signals, and Vibe Coding prompts.
+- `ux_ui_hao_notes({ action, folder?, path?, text?, etag? })`: Lists, reads, or writes Markdown study notes in `${PLUGIN_DATA}/notes`.
