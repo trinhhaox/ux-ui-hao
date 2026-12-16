@@ -253,7 +253,7 @@ var SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 var HERE = path2.dirname(fileURLToPath(import.meta.url));
 var ROOT = path2.resolve(HERE, "..", "..");
 var ALLOWED_RPC_METHODS = /* @__PURE__ */ new Set(["load", "save"]);
-var VALID_TABS = /* @__PURE__ */ new Set(["styles", "components", "resources", "favorites"]);
+var VALID_TABS = /* @__PURE__ */ new Set(["all", "styles", "components", "resources", "favorites"]);
 function resolveDataDir(argv = process.argv.slice(2)) {
   for (const arg of argv) {
     if (arg.startsWith("--data-dir=")) {
@@ -319,7 +319,7 @@ var TOOL_DEFINITIONS = [
       properties: {
         tab: {
           type: "string",
-          enum: ["styles", "components", "resources", "favorites"],
+          enum: ["all", "styles", "components", "resources", "favorites"],
           description: "Tab kh\u1EDFi t\u1EA1o t\xF9y ch\u1ECDn."
         },
         query: {

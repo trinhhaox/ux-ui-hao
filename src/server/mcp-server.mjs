@@ -14,7 +14,7 @@ const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const ALLOWED_RPC_METHODS = new Set(['load', 'save']);
-const VALID_TABS = new Set(['styles', 'components', 'resources', 'favorites']);
+const VALID_TABS = new Set(['all', 'styles', 'components', 'resources', 'favorites']);
 
 function resolveDataDir(argv = process.argv.slice(2)) {
   for (const arg of argv) {
@@ -94,7 +94,7 @@ export const TOOL_DEFINITIONS = [
       properties: {
         tab: {
           type: 'string',
-          enum: ['styles', 'components', 'resources', 'favorites'],
+          enum: ['all', 'styles', 'components', 'resources', 'favorites'],
           description: 'Tab khởi tạo tùy chọn.',
         },
         query: {
