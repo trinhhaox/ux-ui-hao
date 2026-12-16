@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bento-grid",
+    "title": "Bento Grid",
+    "category": "Layout",
+    "summary": "Lưới bố cục bất đối xứng theo ô chữ nhật, làm nổi bật thẻ chính (hero metric) và các tính năng phụ.",
+    "tokens": ["gap: 16px", "border-radius: 16px", "grid-template-columns: repeat(4, 1fr)"],
+    "prompt": "Thiết kế một Bento Grid responsive 4 cột (1280px max-width, gap 16px, radius 16px) gồm 1 thẻ chính 2x2 và 4 thẻ phụ 1x1, hỗ trợ light/dark mode."
+  },
+  {
+    "id": "command-palette",
+    "title": "Command Palette (⌘K)",
+    "category": "Navigation",
+    "summary": "Hộp tìm kiếm và thực thi lệnh nhanh bằng bàn phím với fuzzy filter và phím tắt điều hướng.",
+    "tokens": ["backdrop-filter: blur(12px)", "max-width: 560px", "shadow: 0 24px 48px rgba(0,0,0,0.2)"],
+    "prompt": "Tạo component Command Palette mở bằng phím tắt Cmd/Ctrl+K, hỗ trợ lọc danh sách theo thời gian thực, chọn bằng phím mũi tên lên/xuống và Enter."
+  },
+  {
+    "id": "glass-card",
+    "title": "Frosted Glass Card",
+    "category": "Style",
+    "summary": "Thẻ kính mờ với nền bán trong suốt, viền mảnh 1px độ tương phản thấp và hiệu ứng blur nền.",
+    "tokens": ["background: rgba(255,255,255,0.08)", "backdrop-filter: blur(16px)", "border: 1px solid rgba(255,255,255,0.14)"],
+    "prompt": "Tạo card theo phong cách Frosted Glass với nền bán trong suốt, backdrop-filter blur(16px), viền 1px mảnh và đảm bảo độ tương phản chữ WCAG AA."
+  },
+  {
+    "id": "inline-toast",
+    "title": "Stacked Toast Notification",
+    "category": "Feedback",
+    "summary": "Thông báo nổi góc màn hình xếp chồng gọn gàng, tự ẩn sau 3.5 giây và cho phép đóng nhanh.",
+    "tokens": ["transition: transform 220ms cubic-bezier(0.22,1,0.36,1)", "z-index: 50"],
+    "prompt": "Xây dựng hệ thống Toast notification xếp chồng tối đa 3 thông báo, trượt vào mượt bằng cubic-bezier và tự đóng sau 3.5 giây."
+  }
+]

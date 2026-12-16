@@ -1,0 +1,142 @@
+:root {
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-background-primary, #ffffff);
+  color: var(--color-text-primary, #111827);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.uxh-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uxh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border-primary, #e5e7eb);
+  padding-bottom: 12px;
+}
+
+.uxh-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.uxh-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.uxh-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.uxh-tab,
+.uxh-btn {
+  border: 1px solid var(--color-border-primary, #d1d5db);
+  background: var(--color-background-secondary, #f9fafb);
+  color: var(--color-text-primary, #111827);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.uxh-tab.is-active,
+.uxh-btn-primary {
+  background: var(--color-text-primary, #111827);
+  color: var(--color-text-inverse, #ffffff);
+  border-color: transparent;
+}
+
+.uxh-search {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-primary, #d1d5db);
+  background: var(--color-background-secondary, #f9fafb);
+  color: var(--color-text-primary, #111827);
+  font-size: 13px;
+  outline: none;
+}
+
+.uxh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.uxh-card {
+  border: 1px solid var(--color-border-primary, #e5e7eb);
+  background: var(--color-background-secondary, #f9fafb);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uxh-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uxh-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-primary, #d1d5db);
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.uxh-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.uxh-token {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--color-background-tertiary, #f3f4f6);
+  color: var(--color-text-secondary, #4b5563);
+}
+
+.uxh-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.uxh-status {
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+}

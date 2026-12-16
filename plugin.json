@@ -1,0 +1,18 @@
+{
+  "name": "ux-ui-hao",
+  "displayName": "UX UI Hao",
+  "version": "0.1.0",
+  "description": "UX UI Hao — Starter template Antigravity MCP App plugin cho thư viện UI/UX, design tokens và prompt giao diện.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Mở bảng UX UI Hao để xem các mẫu giao diện và design tokens",
+    "Tìm mẫu Bento Grid hoặc Command Palette trong UX UI Hao rồi tạo component React"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "antigravity-plugin",
+    "mcp-app",
+    "ux-ui",
+    "design-system"
+  ]
+}
