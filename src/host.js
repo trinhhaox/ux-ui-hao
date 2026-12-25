@@ -1,9 +1,29 @@
 import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { StateStore } from "./storage.js";
 import { NotesStore } from "./notes.js";
 import { fetchReference } from "./source.js";
+
+const HOST_DIR = path.dirname(fileURLToPath(import.meta.url));
+const BRAND_SLUG_RE = /^[a-z0-9-]+$/;
+const OPEN_UI_CODE_RE = /^\d{10}$/;
+const OPEN_UI_RAW_BASE = "https://raw.githubusercontent.com/21ar/open-ui/main";
+
+function resolveDesignMdRoot(customDir) {
+  const candidates = [
+    customDir,
+    path.resolve(HOST_DIR, "..", "data", "design-md"),
+    path.resolve(HOST_DIR, "..", "..", "data", "design-md"),
+    path.resolve(process.cwd(), "data", "design-md"),
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    if (existsSync(dir)) return dir;
+  }
+  return candidates[0] || path.resolve(HOST_DIR, "..", "data", "design-md");
+}
 
 const CLIPBOARD_MAX_BYTES = 2 * 1024 * 1024;
 const CLIPBOARD_TIMEOUT_MS = 5000;
@@ -91,6 +111,11 @@ export class UiLearnHost {
       typeof options.clipboardWriter === "function"
         ? options.clipboardWriter
         : writeSystemClipboard;
+    this.designMdRoot = resolveDesignMdRoot(options.designMdDir);
+    this.openUiCacheDir =
+      options.openUiCacheDir ||
+      path.join(path.dirname(this.store.file), "open-ui-guides");
+    this.fetchFn = typeof options.fetchFn === "function" ? options.fetchFn : fetch;
   }
 
   notesList(request = {}) {
@@ -107,6 +132,47 @@ export class UiLearnHost {
 
   referenceSource(request) {
     return fetchReference(request);
+  }
+
+  brandDesignRead(request = {}) {
+    const slug = String(request?.slug || "").trim().toLowerCase();
+    if (!BRAND_SLUG_RE.test(slug)) {
+      throw new Error(`Invalid brand slug: ${slug}`);
+    }
+    const filePath = path.join(this.designMdRoot, slug, "DESIGN.md");
+    if (!existsSync(filePath)) {
+      throw new Error(`Brand DESIGN.md not found: ${slug}`);
+    }
+    const markdown = readFileSync(filePath, "utf8");
+    return { slug, markdown, bytes: Buffer.byteLength(markdown, "utf8") };
+  }
+
+  async openUiGuideRead(request = {}) {
+    const code = String(request?.code || request?.referenceCode || "").trim();
+    if (!OPEN_UI_CODE_RE.test(code)) {
+      throw new Error(`Invalid Open UI reference code: ${code}`);
+    }
+    const sourceUrl = `${OPEN_UI_RAW_BASE}/guides/references/${code}/DESIGN.md`;
+    const cachePath = path.join(this.openUiCacheDir, `${code}.md`);
+    if (existsSync(cachePath)) {
+      const markdown = readFileSync(cachePath, "utf8");
+      return { code, markdown, bytes: Buffer.byteLength(markdown, "utf8"), sourceUrl, cached: true };
+    }
+    const res = await this.fetchFn(sourceUrl, {
+      signal: AbortSignal.timeout(10_000),
+      headers: { "User-Agent": "ux-ui-hao-mcp" },
+    });
+    if (!res.ok) {
+      throw new Error(`Open UI DESIGN.md fetch failed (HTTP ${res.status}) for ${code}`);
+    }
+    const markdown = await res.text();
+    try {
+      mkdirSync(this.openUiCacheDir, { recursive: true });
+      writeFileSync(cachePath, markdown, "utf8");
+    } catch {
+      // Cache write failure is non-fatal
+    }
+    return { code, markdown, bytes: Buffer.byteLength(markdown, "utf8"), sourceUrl, cached: false };
   }
 
   async copyText(request = {}) {

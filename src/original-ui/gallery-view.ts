@@ -24,6 +24,8 @@ const MODE_TABS: { id: ViewMode; icon: string; labelKey: string }[] = [
   { id: "gallery", icon: "layout-grid", labelKey: "tab.gallery" },
   { id: "dictionary", icon: "book-open", labelKey: "tab.dictionary" },
   { id: "styles", icon: "palette", labelKey: "tab.styles" },
+  { id: "brands", icon: "layers", labelKey: "tab.brands" },
+  { id: "interactions", icon: "play", labelKey: "tab.interactions" },
   { id: "resources", icon: "sparkles", labelKey: "tab.resources" },
   { id: "quiz", icon: "target", labelKey: "tab.quiz" },
 ];
@@ -268,9 +270,13 @@ export class GalleryView extends ItemView {
           ? t("learn.search.placeholder")
           : m === "styles"
             ? t("learn.search.styles")
-            : m === "resources"
-              ? t("learn.search.resources")
-              : "",
+            : m === "brands"
+              ? t("learn.search.brands")
+              : m === "interactions"
+                ? t("learn.search.interactions")
+                : m === "resources"
+                  ? t("learn.search.resources")
+                  : "",
     );
     this.searchEl.value = m === "gallery" ? this.query : (this.learnPane?.getQuery(m) ?? "");
     if (m === "gallery") this.setCount(this.state === "ready" ? this.resultCount : null);

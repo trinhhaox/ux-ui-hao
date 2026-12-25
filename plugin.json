@@ -1,8 +1,8 @@
 {
   "name": "ux-ui-hao",
   "displayName": "UX UI Hao",
-  "version": "0.2.0",
-  "description": "UX UI Hao — 13,500+ mẫu thiết kế UI, 62 từ điển component tương tác, 44 phong cách thị giác & Vibe Coding studio (Tiếng Việt / English).",
+  "version": "0.4.0",
+  "description": "UX UI Hao — 13,500+ mẫu thiết kế UI, 62 từ điển component tương tác, 44 phong cách thị giác, 300 Brand DESIGN.md, 2,475+ tương tác Open UI & Vibe Coding studio (Tiếng Việt / English).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Mở bảng UX UI Hao, giúp tôi chọn một mẫu tham khảo cho SaaS Dashboard",

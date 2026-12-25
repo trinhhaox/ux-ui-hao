@@ -1,15 +1,16 @@
 {
   "name": "ux-ui-hao",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": false,
   "type": "module",
-  "description": "UX UI Hao plugin for Antigravity (13,500+ UI designs, 62 interactive components, 44 styles, bilingual Vietnamese/English)",
+  "description": "UX UI Hao plugin for Antigravity (13,500+ UI designs, 62 interactive components, 44 styles, 300 brand DESIGN.md systems, 2,475+ Open UI interactions, bilingual Vietnamese/English)",
   "license": "MIT",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "sync:open-ui": "node scripts/sync-open-ui.mjs",
     "test": "node --import tsx --test tests/*.test.mjs",
     "check": "npm run build && npm test && node scripts/verify-plugin.mjs"
   },

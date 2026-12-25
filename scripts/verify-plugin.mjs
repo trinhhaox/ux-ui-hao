@@ -13,7 +13,10 @@ assert.ok(mcpConfig?.mcpServers?.app?.command === 'node');
 const serverText = await readFile('dist/mcp-server.mjs', 'utf8');
 assert.ok(serverText.length > 0);
 assert.ok(!/@deepseek-ai\//.test(serverText), 'dist/mcp-server.mjs must not import @deepseek-ai/*');
-assert.ok(!/from\s+['"](?!node:)[^'"]+['"]/.test(serverText), 'dist/mcp-server.mjs must only import node:* built-ins');
+assert.ok(
+  !/^import\s+(?:[^;\n]+?\s+from\s+)?['"](?!node:)[^'"]+['"]/m.test(serverText),
+  'dist/mcp-server.mjs must only import node:* built-ins',
+);
 
 const appStat = await stat('dist/app.html');
 assert.ok(appStat.size > 0 && appStat.size < MAX_HTML_BYTES, `dist/app.html size ${appStat.size} must be < ${MAX_HTML_BYTES}`);

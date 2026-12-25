@@ -178,5 +178,77 @@
     "tags": ["motion-tokens", "spring", "zero-bounce", "stagger", "uiarc"],
     "promptVi": "Sử dụng bộ Arc Motion Tokens (spring snappy visualDuration 0.26s bounce 0, smooth 0.4s bounce 0, morph 0.42s bounce 0; enter [0.16,1,0.3,1], exit [0.7,0,0.84,0]; stagger item 0.035s) cho chuyển động mượt, không rung giật.",
     "promptEn": "Use Arc Motion Tokens (snappy/smooth/morph springs with bounce: 0, enter [0.16,1,0.3,1], exit [0.7,0,0.84,0], stagger item 0.035s) for calm, jitter-free motion."
+  },
+  {
+    "id": "stringers-brand-designs",
+    "name": "Stringers — 300 Brand Design Systems (DESIGN.md)",
+    "category": "Design System",
+    "source": "GitHub",
+    "skill": "stringers/design-md",
+    "summaryVi": "Bộ 300 đặc tả DESIGN.md lấy cảm hứng từ các thương hiệu biểu tượng (Linear, Apple, Stripe, Teenage Engineering, Leica, Arc, Wise...) đã tích hợp sẵn offline trong tab 300 Brands của UX UI Hao.",
+    "summaryEn": "300 iconic brand DESIGN.md specifications (Linear, Apple, Stripe, Teenage Engineering, Leica, Arc, Wise...) bundled offline inside the 300 Brands tab of UX UI Hao.",
+    "tags": ["stringers", "design-md", "300-brands", "mobile-ui", "tokens"],
+    "promptVi": "Tìm và áp dụng một hệ thiết kế trong bộ 300 Brand DESIGN.md của UX UI Hao (gọi ux_ui_hao_search với scope='brands') làm đặc tả token màu sắc, typography, spacing và quy tắc kiềm chế cho dự án, giữ 100% nội dung và tên sản phẩm gốc.",
+    "promptEn": "Search and apply a spec from the 300 Brand DESIGN.md collection in UX UI Hao (call ux_ui_hao_search with scope='brands') for color tokens, typography, spacing, and visual restraint while keeping all product copy original."
+  },
+  {
+    "id": "stringers-craft-floor",
+    "name": "Stringers — Mobile Craft Floor (Anti-AI-Slop)",
+    "category": "Workflow",
+    "source": "GitHub",
+    "skill": "stringers/craft-floor",
+    "summaryVi": "Bộ quy chuẩn chống 'AI-slop' cho UI di động: cấm card lồng card, cấm gradient xanh-tím mặc định, cấm emoji làm UI icon, cấm badge vương miện/kim cương cho nút Pro, đảm bảo safe area và vùng chạm ≥ 44pt.",
+    "summaryEn": "Anti-AI-slop mobile craft guardrail: bans nested cards, default blue-purple gradients, emoji UI icons, crown/diamond Pro clichés, and enforces safe areas, ≥ 44pt touch targets, and WCAG contrast.",
+    "tags": ["stringers", "anti-ai-slop", "mobile-craft", "safe-area", "wcag"],
+    "promptVi": "Áp dụng bộ chuẩn Mobile Craft Floor (Stringers): không lồng card trong card, không dùng gradient xanh-tím mặc định, không dùng emoji làm icon UI, đảm bảo safe area, vùng chạm tối thiểu 44×44pt và tương phản chữ ≥ 4.5:1.",
+    "promptEn": "Enforce the Stringers Mobile Craft Floor: no nested cards, no generic blue-purple gradients, no emoji UI icons, no fake urgency/crown Pro clichés; enforce safe areas, ≥ 44×44pt touch targets, and ≥ 4.5:1 text contrast."
+  },
+  {
+    "id": "stringers-60fps-motions",
+    "name": "Stringers — 100 On-Device 60fps Mobile Motions",
+    "category": "Motion",
+    "source": "GitHub",
+    "skill": "stringers/motion",
+    "summaryVi": "100 hiệu ứng vi tương tác 60fps chạy thật trên thiết bị (100 SwiftUI · 97 Expo Reanimated): vật lý thẻ 3D, kinetic typography, Metal/Skia shader, gesture drawer và AI orb sống động.",
+    "summaryEn": "100 device-verified 60fps mobile motions (100 SwiftUI · 97 Expo Reanimated): 3D card physics, kinetic typography, Metal/Skia shaders, gesture drawers, celebratory bursts, and living AI orbs.",
+    "tags": ["stringers", "60fps", "swiftui", "expo", "reanimated", "shaders"],
+    "promptVi": "Tham khảo thư viện 100 60fps Mobile Motions của Stringers (https://stringers.io/en/motion/) để thêm hiệu ứng micro-interaction / spring physics / shader mượt 60fps tương thích SwiftUI hoặc Expo Reanimated.",
+    "promptEn": "Reference the Stringers 100 60fps Mobile Motions library (https://stringers.io/en/motion/) to implement device-verified 60fps spring physics, gesture drawers, kinetic type, or shaders in SwiftUI or Expo Reanimated."
+  },
+  {
+    "id": "stringers-paywall-flows",
+    "name": "Stringers — 166 Real iPhone Paywalls × Backlash %",
+    "category": "UI Library",
+    "source": "GitHub",
+    "skill": "stringers/flows",
+    "summaryVi": "166+ luồng Onboarding & Paywall chụp từ iPhone thật (1.757+ màn hình) kèm doanh thu ước tính và chỉ số Billing-Backlash % (tỷ lệ đánh giá 1–2★ phàn nàn về thu phí) để thiết kế paywall chuyển đổi cao mà không bị bom 1 sao.",
+    "summaryEn": "166+ real iPhone-captured onboarding & paywall flows (1,757+ screens) paired with monthly revenue and App Store Billing-Backlash % to design high-converting paywalls without 1-star review bombs.",
+    "tags": ["stringers", "paywall", "onboarding", "monetization", "ios"],
+    "promptVi": "Thiết kế luồng Onboarding và Paywall theo chuẩn thực chiến từ Stringers Flows (https://stringers.io/en/flows/): minh bạch giá và chu kỳ gia hạn, có nút Restore Purchases, tránh dark pattern gây backlash 1–2 sao.",
+    "promptEn": "Design an onboarding and subscription paywall grounded in Stringers Flows (https://stringers.io/en/flows/): transparent pricing & renewal cadence, clear Restore Purchases action, and low billing-backlash UX."
+  },
+  {
+    "id": "stringers-aso-screenshots",
+    "name": "Stringers — Store Listing, ASO & 1290×2796 Screenshots",
+    "category": "Workflow",
+    "source": "GitHub",
+    "skill": "stringers/aso",
+    "summaryVi": "1.000 trang App Store Mỹ doanh thu cao thuộc 24 danh mục kèm 22 mẫu chuyển đổi ASO, kiểm tra Title/Subtitle 30 ký tự và quy chuẩn xuất 5 ảnh chụp màn hình 1290×2796 RGB PNG không kênh alpha.",
+    "summaryEn": "1,000 top-earning US iOS storefronts across 24 categories with 22 ASO conversion patterns, 30-char Title/Subtitle audits, and pixel-exact 1290×2796 RGB PNG screenshot workflows.",
+    "tags": ["stringers", "aso", "app-store", "screenshots", "1290x2796"],
+    "promptVi": "Tối ưu App Store Listing (Title 30 ký tự, Subtitle 30 ký tự, bộ 5 screenshot 1290×2796 RGB PNG không alpha) dựa trên 22 mẫu chuyển đổi ASO từ Stringers (https://stringers.io/en/aso/).",
+    "promptEn": "Optimize App Store metadata (30-char Title/Subtitle, 100-char keywords) and design 5 pixel-exact 1290×2796 RGB PNG screenshots using the 22 ASO conversion patterns from Stringers (https://stringers.io/en/aso/)."
+  },
+  {
+    "id": "open-ui-interactions",
+    "name": "Open UI — 2,475+ Real App Interactions & Motion",
+    "category": "Motion",
+    "source": "GitHub",
+    "skill": "21ar/open-ui",
+    "summaryVi": "Kho 2.475+ video tương tác UI và chuyển động thực tế từ 751 ứng dụng (ChatGPT, Bevel, Duolingo, Spotify, Airbnb...) kèm tài liệu DESIGN.md phân tích cử chỉ, trạng thái, điểm neo layout và checklist reduced-motion.",
+    "summaryEn": "Curated library of 2,475+ real-world UI interactions and motion patterns from 751 apps (ChatGPT, Bevel, Duolingo, Spotify, Airbnb…) paired with DESIGN.md behavior guides, gesture anatomy, and reduced-motion checklists.",
+    "tags": ["open-ui", "interactions", "motion", "gestures", "design-md", "micro-interactions"],
+    "promptVi": "Dùng ux_ui_hao_search(scope='interactions') tích hợp dữ liệu 21ar/open-ui để chọn 2 mẫu tương tác phù hợp, đọc DESIGN.md của chúng (trigger, điểm neo layout, trạng thái trung gian, cancel/commit), rồi chuyển hóa vào component & design tokens hiện tại (có hỗ trợ keyboard và prefers-reduced-motion).",
+    "promptEn": "Use ux_ui_hao_search(scope='interactions') backed by 21ar/open-ui to pick 2 relevant interaction references, inspect their DESIGN.md guides (trigger, persistent anchor, intermediate states, cancel/commit), and adapt the pattern to existing components and design tokens with keyboard and reduced-motion support."
   }
 ]

@@ -85,6 +85,8 @@ function AgyRoot() {
       'notesRead',
       'notesWrite',
       'referenceSource',
+      'brandDesignRead',
+      'openUiGuideRead',
       'copyText',
     ]);
     setHostClipboardWriter((text) => api.copyText({ text }));
@@ -96,7 +98,7 @@ function AgyRoot() {
     mcpApp.ontoolresult = (result) => {
       const sc = result?.structuredContent;
       if (!sc) return;
-      if (sc.tab && ['gallery', 'dictionary', 'styles', 'quiz'].includes(sc.tab)) {
+      if (sc.tab && ['gallery', 'dictionary', 'styles', 'brands', 'interactions', 'resources', 'quiz'].includes(sc.tab)) {
         actionsRef.current.send(sc.tab);
       }
       if (typeof sc.query === 'string' && sc.query.trim()) {
@@ -105,7 +107,7 @@ function AgyRoot() {
     };
 
     mcpApp.ontoolinput = ({ arguments: args }) => {
-      if (args?.tab && ['gallery', 'dictionary', 'styles', 'quiz'].includes(args.tab)) {
+      if (args?.tab && ['gallery', 'dictionary', 'styles', 'brands', 'interactions', 'resources', 'quiz'].includes(args.tab)) {
         actionsRef.current.send(args.tab);
       }
       if (typeof args?.query === 'string' && args.query.trim()) {

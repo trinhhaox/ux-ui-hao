@@ -2,7 +2,7 @@
 
 **Tiếng Việt** | [English](#english)
 
-> Bộ công cụ UI/UX & Vibe Coding cho **Antigravity** (MCP App + MCP Server + Skill) và **Claude Code** (MCP Server): **13.561+ thiết kế tham khảo, 62 từ điển component tương tác, 44 phong cách thị giác, 15 tài nguyên/Design System tích hợp sẵn (gồm `@uiarc`, `PersonalCRM`, `TRIG`, `Feel`, `Transitions.dev`...) và Trắc nghiệm thẩm mỹ** — hỗ trợ song ngữ **Tiếng Việt (`VI`) / Tiếng Anh (`EN`)**.
+> Bộ công cụ UI/UX & Vibe Coding cho **Antigravity** (MCP App + MCP Server + Skill) và **Claude Code** (MCP Server): **13.561+ thiết kế tham khảo, 62 từ điển component tương tác, 44 phong cách thị giác, 300 hệ thiết kế thương hiệu (`DESIGN.md`), 20 tài nguyên/Design System tích hợp sẵn (gồm `Stringers`, `@uiarc`, `PersonalCRM`, `TRIG`, `Feel`, `Transitions.dev`...) và Trắc nghiệm thẩm mỹ** — hỗ trợ song ngữ **Tiếng Việt (`VI`) / Tiếng Anh (`EN`)**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity-MCP%20App%20Plugin-black)](plugin.json)
@@ -16,7 +16,8 @@
 | **Thư viện mẫu (Gallery)** | 13.561+ thiết kế thuộc 184 danh mục (*Pages / Sections / Animations / Systems*), hỗ trợ lọc mật độ `S / M / L`, bộ sưu tập, lịch sử xem và copy prompt + HTML nguồn |
 | **Từ điển UI (62 component)** | Giải phẫu thành phần, API theo framework, AI Prompt, Debug Prompt và **specimen tương tác trực tiếp** |
 | **Phong cách (44 styles)** | Dấu hiệu nhận biết, dễ nhầm lẫn, accessibility, công thức code và prompt tạo phong cách |
-| **Tài nguyên (15 mục)** | Tập hợp các Design System, thư viện UI & motion (`PersonalCRM`, `TRIG`, `Feel`, `Transitions.dev`, `StageShow`, `Lucian UX/UI`, `Diagram Design`, `Arc Library @uiarc`, `Arc OKLCH Foundation`, `Arc Motion Tokens`, `UI/UX Pro Max`, `Oil UI`, `shadcn/ui`) kèm nút **Copy Prompt** / **Gửi cho Agent** |
+| **300 Brands (`DESIGN.md`)** | 300 đặc tả hệ thiết kế thương hiệu (Linear, Apple, Stripe, Teenage Engineering, Leica, Arc, Wise…) lọc theo Light/Dark và 8 ngành, xem toàn văn `DESIGN.md` offline, copy hoặc gửi trực tiếp cho Agent |
+| **Tài nguyên (20 mục)** | Tập hợp các Design System, thư viện UI & motion (`Stringers`, `PersonalCRM`, `TRIG`, `Feel`, `Transitions.dev`, `StageShow`, `Lucian UX/UI`, `Diagram Design`, `Arc Library @uiarc`, `Arc OKLCH Foundation`, `Arc Motion Tokens`, `UI/UX Pro Max`, `Oil UI`, `shadcn/ui`) kèm nút **Copy Prompt** / **Gửi cho Agent** |
 | **Trắc nghiệm (Quiz)** | Luyện nhận diện component & phong cách bằng 106 specimen sống, theo dõi chuỗi đúng và độ thành thạo |
 | **Đa ngôn ngữ VI / EN** | Chuyển đổi trực tiếp giữa **Tiếng Việt (`VI`)** và **Tiếng Anh (`EN`)**, lưu tùy chọn vào `${PLUGIN_DATA}/state.json` |
 | **Ghi chú & MCP Tools** | Lưu ghi chú học tập Markdown tại `${PLUGIN_DATA}/notes` và tra cứu qua MCP (`open_ux_ui_hao`, `ux_ui_hao_search`, `ux_ui_hao_notes`) |
@@ -55,8 +56,8 @@ claude mcp add -s user ux-ui-hao -- node ~/.gemini/config/plugins/ux-ui-hao/dist
 
 | Tool | Phạm vi | Mô tả |
 |---|---|---|
-| `open_ux_ui_hao` | Antigravity UI | Mở bảng **UX UI Hao** tại tab `gallery` / `dictionary` / `styles` / `resources` / `quiz` với từ khóa lọc tùy chọn |
-| `ux_ui_hao_search` | Model / Agent | Tìm kiếm có cấu trúc theo `scope` (`all`, `gallery`, `dictionary`, `styles`, `resources`) |
+| `open_ux_ui_hao` | Antigravity UI | Mở bảng **UX UI Hao** tại tab `gallery` / `dictionary` / `styles` / `brands` / `resources` / `quiz` với từ khóa lọc tùy chọn |
+| `ux_ui_hao_search` | Model / Agent | Tìm kiếm có cấu trúc theo `scope` (`all`, `gallery`, `dictionary`, `styles`, `brands`, `resources`); trả về toàn văn `DESIGN.md` khi `scope="brands"` khớp ≤ 3 thương hiệu |
 | `ux_ui_hao_notes` | Model / Agent | Liệt kê, đọc, ghi ghi chú học tập Markdown trong `${PLUGIN_DATA}/notes` |
 | `host_rpc` | Chỉ nội bộ App | Cầu nối đọc/ghi `state.json`, ghi chú, tải HTML tham chiếu và ghi clipboard hệ điều hành |
 
@@ -75,7 +76,7 @@ agy plugin validate . --strict
 ## Nguồn gốc & Giấy phép
 
 - **Giấy phép:** [MIT](LICENSE)
-- **Nền tảng chuyển thể:** Xây dựng trên nền [qiaomu-ui-learn-agy](https://github.com/joeseesun/qiaomu-ui-learn-agy) (MIT) cùng kho dữ liệu thiết kế & motion từ [kuratlielia/uiarc](https://github.com/kuratlielia/uiarc) (MIT). Xem chi tiết các thông báo bên thứ ba tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Nền tảng chuyển thể:** Xây dựng trên nền [qiaomu-ui-learn-agy](https://github.com/joeseesun/qiaomu-ui-learn-agy) (MIT) cùng kho dữ liệu thiết kế & motion từ [kuratlielia/uiarc](https://github.com/kuratlielia/uiarc) (MIT) và 300 Brand `DESIGN.md` + Mobile Craft Floor từ [komako-workshop/stringers](https://github.com/komako-workshop/stringers) (MIT). Xem chi tiết các thông báo bên thứ ba tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

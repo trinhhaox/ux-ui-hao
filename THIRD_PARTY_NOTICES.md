@@ -13,6 +13,8 @@ respective owners.
 
 Dictionary English text from namethatui.com, via joeseesun/learnui. Original content remains copyright of its authors; translations and plugin code are MIT. External thumbnails are fetched only when displayed.
 
+300 Brand Design Systems (`data/design-md/*/DESIGN.md`, `data/brand-designs.json`) and Mobile Craft Floor guidelines are adapted from `komako-workshop/stringers` (https://github.com/komako-workshop/stringers, https://stringers.io). Code and `DESIGN.md` specifications in that repository are MIT licensed. Brand names remain trademarks of their respective owners and are studied purely as independent design-language references.
+
 ## lucide-react 1.47.0
 
 ```text
@@ -114,3 +116,9 @@ SOFTWARE.
 ## @modelcontextprotocol/ext-apps 2.0.4
 
 MIT License. See https://github.com/modelcontextprotocol/ext-apps.
+
+## Open UI (`21ar/open-ui`)
+
+- **Repository:** https://github.com/21ar/open-ui (gallery: https://openui.lol/)
+- **Usage:** Compact interaction index (`data/open-ui-interactions.json`) referencing real-app interaction recordings, posters, and `DESIGN.md` guides loaded on demand from GitHub raw (`https://raw.githubusercontent.com/21ar/open-ui/main/...`) strictly as UX/motion reference material.
+- **Note:** Upstream repository does not declare a software license file; original product assets and trademarks remain the property of their respective owners.

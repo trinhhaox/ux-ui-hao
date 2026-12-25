@@ -10,6 +10,16 @@ import catalog from '../../data/catalog.json' with { type: 'json' };
 import learn from '../../data/learnui.json' with { type: 'json' };
 import learnVi from '../../data/learnui-vi.json' with { type: 'json' };
 import localResources from '../../data/local-resources.json' with { type: 'json' };
+import brandDesigns from '../../data/brand-designs.json' with { type: 'json' };
+import openUiData from '../../data/open-ui-interactions.json' with { type: 'json' };
+
+const OPEN_UI_RAW_BASE = openUiData?.meta?.rawBase || 'https://raw.githubusercontent.com/21ar/open-ui/main';
+const OPEN_UI_ITEMS = Array.isArray(openUiData?.items) ? openUiData.items : [];
+
+function openUiMediaUrl(relPath) {
+  if (!relPath) return '';
+  return `${OPEN_UI_RAW_BASE}/library/${String(relPath).split('/').map(encodeURIComponent).join('/')}`;
+}
 
 const APP_URI = 'ui://ux-ui-hao/app.html';
 const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -22,6 +32,8 @@ const ALLOWED_RPC_METHODS = new Set([
   'notesRead',
   'notesWrite',
   'referenceSource',
+  'brandDesignRead',
+  'openUiGuideRead',
   'copyText',
 ]);
 
@@ -74,7 +86,7 @@ function readAppHtml() {
 export function searchUiLearn({ query = '', scope = 'all', limit = 8 } = {}) {
   const q = String(query || '').trim().toLowerCase();
   const cap = Math.max(1, Math.min(25, Number(limit) || 8));
-  const out = { query: String(query || ''), scope, dictionary: [], styles: [], designs: [], localResources: [] };
+  const out = { query: String(query || ''), scope, dictionary: [], styles: [], designs: [], brands: [], interactions: [], localResources: [] };
 
   if (scope === 'all' || scope === 'dictionary' || scope === 'styles') {
     const hits = searchLearn(learn, q);
@@ -129,6 +141,62 @@ export function searchUiLearn({ query = '', scope = 'all', limit = 8 } = {}) {
     }));
   }
 
+  if (scope === 'all' || scope === 'brands') {
+    const terms = q.split(/\s+/).filter(Boolean);
+    const matchedBrands = brandDesigns
+      .filter((b) => {
+        if (!terms.length) return true;
+        const hay = `${b.slug} ${b.name} ${b.category} ${b.categoryVi} ${b.mode} ${b.accent} ${b.tagline}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+      .slice(0, cap);
+
+    const includeSpec = scope === 'brands' && matchedBrands.length <= 3;
+    const designMdDirs = [
+      path.join(HERE, '..', 'data', 'design-md'),
+      path.join(ROOT, 'data', 'design-md'),
+    ];
+    const designMdRoot = designMdDirs.find((d) => existsSync(d));
+
+    out.brands = matchedBrands.map((b) => {
+      const entry = { ...b };
+      if (includeSpec && designMdRoot) {
+        const specPath = path.join(designMdRoot, b.slug, 'DESIGN.md');
+        if (existsSync(specPath)) {
+          try {
+            entry.spec = readFileSync(specPath, 'utf8');
+          } catch {
+            // ignore read error
+          }
+        }
+      }
+      return entry;
+    });
+  }
+
+  if (scope === 'all' || scope === 'interactions') {
+    const terms = q.split(/\s+/).filter(Boolean);
+    const matched = OPEN_UI_ITEMS.filter((item) => {
+      if (!terms.length) return true;
+      const hay = `${item.code} ${item.app} ${item.t} ${item.cat} ${item.k} ${item.tags.join(' ')} ${item.d}`.toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    }).slice(0, cap);
+
+    out.interactions = matched.map((item) => ({
+      code: item.code,
+      section: item.k,
+      app: item.app,
+      title: item.t,
+      category: item.cat,
+      tags: item.tags,
+      duration: item.s,
+      summary: item.d,
+      posterUrl: openUiMediaUrl(item.p),
+      videoUrl: openUiMediaUrl(item.v),
+      guideUrl: `${OPEN_UI_RAW_BASE}/guides/references/${item.code}/DESIGN.md`,
+    }));
+  }
+
   if (scope === 'all' || scope === 'resources') {
     const terms = q.split(/\s+/).filter(Boolean);
     out.localResources = localResources
@@ -147,7 +215,7 @@ const RESOURCE_META = {
   ui: {
     prefersBorder: false,
     csp: {
-      resourceDomains: ['https://kombai-assets.b-cdn.net', 'https://agent.kombai.com'],
+      resourceDomains: ['https://kombai-assets.b-cdn.net', 'https://agent.kombai.com', 'https://raw.githubusercontent.com'],
       frameDomains: ['https://agent.kombai.com', 'https://player.vimeo.com'],
     },
   },
@@ -158,14 +226,14 @@ export const TOOL_DEFINITIONS = [
     name: 'open_ux_ui_hao',
     title: 'UX UI Hao',
     description:
-      'Open the UX UI Hao studio in the Antigravity side pane or full page: browse 13,500+ designs, 62 UI component entries, 44 visual styles, and the aesthetic quiz.',
+      'Open the UX UI Hao studio in the Antigravity side pane or full page: browse 13,500+ designs, 62 UI component entries, 44 visual styles, 300 brand DESIGN.md systems, 2,475+ Open UI real-app interactions, local design resources, and the aesthetic quiz.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         tab: {
           type: 'string',
-          enum: ['gallery', 'dictionary', 'styles', 'resources', 'quiz'],
+          enum: ['gallery', 'dictionary', 'styles', 'brands', 'interactions', 'resources', 'quiz'],
           description: 'Optional initial tab to open.',
         },
         query: {
@@ -188,17 +256,17 @@ export const TOOL_DEFINITIONS = [
     name: 'ux_ui_hao_search',
     title: 'Search UX UI Hao',
     description:
-      'Search the bundled 13,500+ UI design gallery, 62 interactive UI component dictionary entries, and 44 visual styles to retrieve design tokens, anatomy, APIs, and Vibe Coding prompts.',
+      'Search the bundled 13,500+ UI design gallery, 62 interactive UI component dictionary entries, 44 visual styles, 300 brand DESIGN.md systems, 2,475+ Open UI real-app interaction & motion recordings, and local design resources to retrieve design tokens, anatomy, APIs, and Vibe Coding prompts.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       required: ['query'],
       properties: {
-        query: { type: 'string', description: 'Search keyword (English or Chinese).' },
+        query: { type: 'string', description: 'Search keyword (English, Vietnamese, or Chinese).' },
         scope: {
           type: 'string',
-          enum: ['all', 'gallery', 'dictionary', 'styles', 'resources'],
-          description: 'Which dataset to search (default: all).',
+          enum: ['all', 'gallery', 'dictionary', 'styles', 'brands', 'interactions', 'resources'],
+          description: 'Which dataset to search (default: all). Use scope="brands" or scope="interactions" with a specific name/code to retrieve full DESIGN.md specs.',
         },
         limit: {
           type: 'integer',
@@ -254,7 +322,7 @@ export function createMcpRuntime(options = {}) {
 
   async function callTool(name, args = {}) {
     if (name === 'open_ux_ui_hao') {
-      const tab = ['gallery', 'dictionary', 'styles', 'resources', 'quiz'].includes(args.tab)
+      const tab = ['gallery', 'dictionary', 'styles', 'brands', 'interactions', 'resources', 'quiz'].includes(args.tab)
         ? args.tab
         : 'gallery';
       const query = typeof args.query === 'string' ? args.query.trim() : '';
@@ -273,7 +341,19 @@ export function createMcpRuntime(options = {}) {
 
     if (name === 'ux_ui_hao_search') {
       const res = searchUiLearn(args);
-      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, ${res.designs.length} gallery designs, and ${res.localResources.length} local resources for "${res.query}".`;
+      if (args.scope === 'interactions' && res.interactions.length > 0 && res.interactions.length <= 3) {
+        await Promise.all(
+          res.interactions.map(async (item) => {
+            try {
+              const guide = await host.openUiGuideRead({ code: item.code });
+              item.spec = guide.markdown;
+            } catch {
+              // Offline or fetch failure — keep metadata only
+            }
+          }),
+        );
+      }
+      const summary = `Found ${res.dictionary.length} dictionary entries, ${res.styles.length} styles, ${res.designs.length} gallery designs, ${res.brands.length} brand design systems, ${res.interactions.length} Open UI interactions, and ${res.localResources.length} local resources for "${res.query}".`;
       return {
         content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(res, null, 2)}` }],
         structuredContent: res,

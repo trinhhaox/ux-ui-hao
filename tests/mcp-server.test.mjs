@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import UiLearnHost from '../src/host.js';
+import { searchUiLearn } from '../src/agy/mcp-server.mjs';
 
 function startMcpClient(dataDir) {
   const child = spawn(
@@ -73,6 +74,40 @@ test('bundled MCP stdio server handles initialize, tools, resources, and host_rp
     });
     assert.ok(searchRes.structuredContent.styles.length >= 1);
 
+    const openBrands = await client.request('tools/call', {
+      name: 'open_ux_ui_hao',
+      arguments: { tab: 'brands', query: 'linear' },
+    });
+    assert.equal(openBrands.structuredContent.tab, 'brands');
+
+    const brandSearch = await client.request('tools/call', {
+      name: 'ux_ui_hao_search',
+      arguments: { query: 'linear', scope: 'brands', limit: 3 },
+    });
+    assert.ok(brandSearch.structuredContent.brands.length >= 1);
+    assert.equal(brandSearch.structuredContent.brands[0].slug, 'linear');
+    assert.match(brandSearch.structuredContent.brands[0].spec, /Linear/);
+
+    const stringersRes = await client.request('tools/call', {
+      name: 'ux_ui_hao_search',
+      arguments: { query: 'stringers', scope: 'resources', limit: 10 },
+    });
+    assert.equal(stringersRes.structuredContent.localResources.length, 5);
+
+    const readBrand = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'brandDesignRead', args: [{ slug: 'linear' }] },
+    });
+    assert.equal(readBrand.structuredContent.ok, true);
+    assert.match(readBrand.structuredContent.value.markdown, /Linear/);
+
+    const badBrandSlug = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'brandDesignRead', args: [{ slug: '../package.json' }] },
+    });
+    assert.equal(badBrandSlug.structuredContent.ok, false);
+    assert.match(badBrandSlug.structuredContent.error, /Invalid brand slug/);
+
     const writeNote = await client.request('tools/call', {
       name: 'ux_ui_hao_notes',
       arguments: { action: 'write', path: 'study.md', text: '# Notes\nTest' },
@@ -127,6 +162,41 @@ test('UiLearnHost.copyText delegates valid text to configured clipboardWriter', 
     assert.equal(res.ok, true);
     assert.equal(res.bytes, Buffer.byteLength('乔木 UI 复刻提示词', 'utf8'));
     assert.deepEqual(copied, ['乔木 UI 复刻提示词']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('searchUiLearn queries bundled Open UI interactions and UiLearnHost.openUiGuideRead caches guides', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'qiaomu-ui-learn-openui-'));
+  let fetchCalls = 0;
+  try {
+    const res = searchUiLearn({ query: '1641945550', scope: 'interactions', limit: 5 });
+    assert.equal(res.interactions.length, 1);
+    assert.equal(res.interactions[0].app, 'Bevel');
+    assert.match(res.interactions[0].videoUrl, /raw\.githubusercontent\.com\/21ar\/open-ui\/main\/library\//);
+
+    const host = new UiLearnHost({
+      dataDir: dir,
+      fetchFn: async () => {
+        fetchCalls += 1;
+        return {
+          ok: true,
+          status: 200,
+          text: async () => '# Shots 1641945550\n\nMock DESIGN.md',
+        };
+      },
+    });
+    const first = await host.openUiGuideRead({ code: '1641945550' });
+    assert.equal(first.cached, false);
+    assert.match(first.markdown, /Mock DESIGN\.md/);
+    assert.equal(fetchCalls, 1);
+
+    const second = await host.openUiGuideRead({ code: '1641945550' });
+    assert.equal(second.cached, true);
+    assert.equal(fetchCalls, 1);
+
+    await assert.rejects(() => host.openUiGuideRead({ code: '../etc/passwd' }), /Invalid Open UI reference code/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
